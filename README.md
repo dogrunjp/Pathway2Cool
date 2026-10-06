@@ -9,12 +9,58 @@ QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザ
 
 ## 試作（PoC）
 
-[apps/poc](apps/poc/README.md) に、GUI とテーブルが同じモデルを共有する基本機能の試作がある。
+[apps/poc](apps/poc/README.md) に、GUI とテーブルが同じモデルを共有する基本機能の試作がある。操作方法と、PoC で割り切った点は [apps/poc/README.md](apps/poc/README.md) を参照。
+
+### 必要なもの
+
+- Node.js 20.13 以上（npm が付属する）
+- 最新の Chrome / Edge / Firefox / Safari
+
+### 起動手順
+
+1. リポジトリを取得し、ルートのディレクトリへ移動する。
+
+   ```sh
+   git clone https://github.com/dogrunjp/GPML2COOL.git
+   cd GPML2COOL
+   ```
+
+2. 依存パッケージを入れる（初回と、`package-lock.json` が変わったときだけ）。npm workspaces を使っているので、`apps/poc` ではなく、リポジトリのルートで実行する。
+
+   ```sh
+   npm install
+   ```
+
+3. 開発サーバーを起動する。
+
+   ```sh
+   npm run dev
+   ```
+
+4. ターミナルに表示される URL（既定は http://localhost:5173/ ）をブラウザで開く。解糖系の 1 反応（D-Glucose → Glucose-6-phosphate を HK1 が触媒）のサンプルが表示される。
+
+5. 終了するときは、ターミナルで `Ctrl + C` を押す。
+
+ポート 5173 がほかのアプリで使われている場合は、Vite が空いているポートを自動で選ぶ（ターミナルに表示される URL を開く）。ポートを指定したい場合は `npm run dev -- --port 5180` のように渡す。
+
+### 既存の GPML を開く
+
+ツールバーの「GPML を開く」でファイルを選ぶか、GPML ファイルをブラウザの画面へドラッグ＆ドロップする。GPML 2013a（`http://pathvisio.org/GPML/2013a`）だけを読み込める。編集した結果は「GPML を保存」でダウンロードできる。
+
+### テストとビルド
 
 ```sh
-npm install
-npm run dev
+npm test                           # モデル・GPML 変換の単体テスト（Vitest）
+npm run build                      # 型検査と本番ビルド（apps/poc/dist に出力）
+npm run preview -w apps/poc        # ビルド結果をローカルで確認
 ```
+
+単体テストのうち、WP550 と QPX のサンプル GPML を使うラウンドトリップテストは、ローカルにそのファイルがある場合だけ実行され、ない場合はスキップされる。
+
+### うまく動かないとき
+
+- `npm install` や `npm run dev` でエラーになる場合は、`node -v` で Node.js のバージョンを確認する。Node 20.13 で動くように Vite 6 / Vitest 3 を使っている（Vite 7 以降に上げる場合は Node 20.19 以上が必要）。
+- 依存関係が壊れた場合は、ルートの `node_modules` を消してから `npm install` をやり直す。
 
 ## 開発資料
 
