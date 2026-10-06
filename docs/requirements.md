@@ -1,6 +1,6 @@
 # GPML2COOL 要件定義書
 
-- 版: 0.1（ドラフト）
+- 版: 0.2（ドラフト）
 - 作成日: 2026-10-06
 - 関連資料: [existing-assets.md](existing-assets.md)（既存資産の調査）, [table-format.md](table-format.md)（テーブル入力仕様案）
 
@@ -67,6 +67,32 @@
 
 - GUI エディタとテーブルエディタは、**同じ Pathway モデルを別の見方で表示・編集するビュー**とする。片方での変更はすぐにもう片方へ反映される（6 章）。
 - GPML は、入出力時にこのモデルとの間で変換する。
+
+### 3.1 画面構成（分割画面）
+
+GUI エディタ（SVG キャンバス）とテーブルエディタを、**1 画面の中に左右に並べて同時に表示する**。どちらで編集しても、もう片方がすぐに更新される（双方向の同期）。
+
+```
+┌───────────────────────────────────────────────────────────────────┐
+│ ツールバー（ファイル入出力 / Undo・Redo / レイアウト / 検証）        │
+├──────────────────────────────────┬─┬──────────────────────────────┤
+│ GUI エディタ                      │ │ テーブルエディタ              │
+│ ┌──────┐                         │↔│ [ノード][リレーション][アンカー]│
+│ │パレット│   SVG キャンバス        │ │ ┌────┬──────┬─────┬───┬───┐ │
+│ │       │   （ズーム・パン）       │ │ │ID  │Label │Type │...│属性│ │
+│ └──────┘                         │ │ ├────┼──────┼─────┼───┼───┤ │
+│                ┌────────────────┐ │ │ │... │      │     │   │   │ │
+│                │ 属性パネル       │ │ │ └────┴──────┴─────┴───┴───┘ │
+│                │（選択要素の属性） │ │ │                              │
+│                └────────────────┘ │ │                              │
+├──────────────────────────────────┴─┴──────────────────────────────┤
+│ ステータスバー（選択数 / 検証結果の件数）                            │
+└───────────────────────────────────────────────────────────────────┘
+```
+
+- 境界（↔）はドラッグで幅を変えられる。片方を最大化・折りたたみできる。
+- 選択状態は両ビューで共有する。キャンバスでノードを選ぶと表の該当行が選ばれてスクロールし、表で行を選ぶとキャンバスの該当要素が強調される（TE-08）。
+- テーブルの 1 行と、キャンバスの 1 要素は同じレコード（GraphId で識別）を表す。属性パネルの項目と表の列は、同じ属性定義から作る（6 章）。
 
 ---
 
@@ -158,7 +184,20 @@ txt2gpml のノート（ノード）・リレーション・アンカーの 3 �
 | VL-03 | GPML 2013a の XSD に適合しているかを検査する（書き出し時、または CI で） | S |
 | VL-04 | 検査結果を一覧で表示し、項目をクリックすると該当要素へ移動する | M |
 
-### 4.7 識別子・データベース連携（将来）
+### 4.7 画面構成と属性
+
+| ID | 要件 | 優先度 |
+|---|---|---|
+| UI-01 | GUI エディタとテーブルエディタを分割画面で同時に表示する（3.1 節） | M |
+| UI-02 | 分割の境界をドラッグで調整でき、片方の最大化・折りたたみができる。配置はブラウザに記憶する | S |
+| UI-03 | 左右の配置を入れ替えられる、または上下分割に切り替えられる | C |
+| AT-01 | ノード・Interaction・Anchor の**基本属性**（5 章のモデルの項目）は、属性パネルとテーブルの両方で、同じ名前・同じ値の形式・同じ入力方法（選択肢、数値、色など）で編集できる | M |
+| AT-02 | ノードと Interaction に、基本属性以外の**追加属性**（キーと値の組）を付けられる。GPML 2013a の `<Attribute Key="…" Value="…"/>` として読み書きする | M |
+| AT-03 | 追加属性は、属性パネルでは「追加属性」欄に、テーブルでは列（`attr:<Key>`）として表示する。どちらかで新しいキーを追加すると、もう片方にも欄・列が現れる | M |
+| AT-04 | 追加属性のキーを一括で改名・削除できる（全要素に適用） | S |
+| AT-05 | 追加属性のキーごとに、値の型（文字列 / 数値 / 真偽 / 選択肢）を定義できる。定義はパスウェイごとに保持する | C |
+
+### 4.8 識別子・データベース連携（将来）
 
 | ID | 要件 | 優先度 |
 |---|---|---|
@@ -196,7 +235,8 @@ interface DataNode {
   color?: string; fillColor?: string; shapeType?: string;
   fontSize?: number; fontWeight?: string; fontStyle?: string;
   groupRef?: GroupId; zOrder?: number; comments: Comment[];
-  extra: Record<string, string>;           // 未対応属性（ラウンドトリップ用）
+  attributes: Record<string, string>;      // 追加属性（GPML の <Attribute Key Value>、AT-02）
+  extra: Record<string, string>;           // 未対応の XML 属性（ラウンドトリップ用）
 }
 
 interface InteractionPoint {
@@ -212,10 +252,21 @@ interface Interaction {
   connectorType: 'Straight' | 'Elbow' | 'Curved' | 'Segmented';
   lineStyle: 'Solid' | 'Broken'; color?: string; lineThickness: number;
   xref: { database: string; id: string }; comments: Comment[];
+  attributes: Record<string, string>;
   extra: Record<string, string>;
 }
 
 interface Anchor { graphId: GraphId; interactionId: GraphId; position: number; shape: 'None' | 'Circle'; }
+
+// 属性定義: 属性パネルの項目とテーブルの列は、どちらもこの定義から作る（6 章）
+interface AttributeDef {
+  key: string;                             // 例: 'textLabel', 'xref.id', 'attr:EC'
+  label: string;                           // 表示名（列見出し・パネルの項目名）
+  elementKinds: ('node' | 'interaction' | 'anchor')[];
+  valueType: 'string' | 'number' | 'boolean' | 'color' | 'enum' | 'ref';
+  options?: string[];                      // enum の選択肢（Type, ArrowHead, Xref Database など）
+  builtin: boolean;                        // false なら追加属性
+}
 ```
 
 方針:
@@ -223,6 +274,7 @@ interface Anchor { graphId: GraphId; interactionId: GraphId; position: number; s
 - **GraphId**: 新しく作る要素には、5 桁の 16 進数（先頭は a–f、例: `b4f2c`）を一意に採番する。読み込んだ GPML の既存 ID（`id1c9c1293` のような形式も含む）はそのまま残す。GraphId を持たない Interaction には、読み込み時に ID を振る。
 - **座標の正本は「GraphRef + RelX/RelY」**: ノードを動かしたら、Point の X/Y を再計算して保存する。QPX は Point の X/Y をそのまま使って描画するため、**書き出す X/Y は常に正確でなければならない**（[existing-assets.md](existing-assets.md) 2.3 節）。
 - **Anchor の座標**: Interaction の折れ線上の `position` から計算する（Elbow の場合は折れ線全長に対する比率）。
+- **追加属性と `extra` の区別**: `attributes` はユーザーが編集する GPML の `<Attribute>` 要素、`extra` はモデルが解釈しない XML 属性で、ユーザーには見せずにそのまま書き戻す。
 
 ---
 
@@ -230,6 +282,10 @@ interface Anchor { graphId: GraphId; interactionId: GraphId; position: number; s
 
 - 状態管理は 1 つのストア（Pathway モデル）にまとめ、編集はすべて**コマンド**（`addNode`, `moveNodes`, `connect`, `setAttr`, `deleteElements` …）を通して行う。これにより Undo / Redo と、両ビューの同期を同じ仕組みで実現する。
 - テーブルの各行と、モデルの各要素は GraphId で 1 対 1 に対応する。
+- **ビューはモデルのコピーを持たない**。キャンバスもテーブルも、ストアの状態から毎回導き出して表示する。編集中のセルの入力値のように、確定前の一時的な値だけをビュー側に持つ。
+- **属性定義を 1 か所にまとめる**（5 章の `AttributeDef`）。属性パネルの項目、テーブルの列、TSV / txt2gpml 形式の列名、値の検証は、すべてこの定義から作る。基本属性を追加・変更するときは定義を 1 か所直せば、両ビューと入出力に反映される。
+- 追加属性のキー一覧は、パスウェイ内の全要素の `attributes` のキーの和集合から求める。テーブルで新しい列を足す操作と、属性パネルで新しいキーを足す操作は、同じコマンド（`addAttributeKey`）になる。
+- 同期のタイミング: テーブルのセルは確定時（Enter / フォーカス移動）、キャンバスのドラッグはドロップ時にコマンドを発行する。ドラッグ中の位置は表に逐次反映しなくてよい。
 - テーブルで編集している途中の行（参照先がまだない、など）は、検証エラーのある状態でもモデルに保存してよい。描画できない要素はキャンバス上で警告として示す（例: 端点が未解決の Interaction は点線の仮表示にする）。
 - 選択状態（selection）も、両ビューで共有する。
 
@@ -307,3 +363,5 @@ apps/
 5. **ホスティング先**: GitHub Pages で公開するか、組織内に限定するか。
 6. **反応表（TE-10）**: 可逆反応の表現（双方向矢印にするか、2 本の Interaction にするか）、補因子（ATP / NAD+ など）の扱い。
 7. **リポジトリ名**: 当面 `GPML2COOL` とする（仮）。
+8. **追加属性の範囲**: 追加属性を付けられるのはノードと Interaction だけでよいか（Anchor・Group にも必要か）。QPX 側で追加属性を表示・利用する予定はあるか。
+9. **基本属性の確定**: 属性パネルとテーブルに出す基本属性の一覧（5 章のモデルのうち、どれを表の列として既定で表示するか）。
