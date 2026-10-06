@@ -7,6 +7,15 @@ QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザ
 
 2 つのエディタは同じパスウェイモデルを共有し、編集内容は相互に反映される。
 
+## 試作（PoC）
+
+[apps/poc](apps/poc/README.md) に、GUI とテーブルが同じモデルを共有する基本機能の試作がある。
+
+```sh
+npm install
+npm run dev
+```
+
 ## 開発資料
 
 - [docs/requirements.md](docs/requirements.md) — 要件定義書

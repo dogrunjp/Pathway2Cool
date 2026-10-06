@@ -1,0 +1,12 @@
+{
+  "name": "gpml2cool",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/poc",
+    "build": "npm run build -w apps/poc",
+    "test": "npm run test -w apps/poc"
+  }
+}

@@ -1,0 +1,199 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { attributeDefs, describeRef, type AttributeDef } from '../model/attributes';
+import {
+  addAnchor,
+  addCustomKey,
+  addInteraction,
+  addNode,
+  deleteElements,
+  elementKind,
+  removeCustomKey,
+} from '../model/commands';
+import type { ElementKind, GraphId, Pathway } from '../model/types';
+import { canvasApi, store, useEditor } from '../store';
+import { AttrInput } from './AttrInput';
+
+const TABS: { kind: ElementKind; label: string }[] = [
+  { kind: 'node', label: 'ノード' },
+  { kind: 'interaction', label: 'エッジ' },
+  { kind: 'anchor', label: 'アンカー' },
+];
+
+/** PoC でモデル化していない要素（Shape など）の GraphId */
+function rawGraphIds(p: Pathway): Set<string> {
+  const ids = new Set<string>();
+  for (const xmls of Object.values(p.rawXml)) {
+    for (const xml of xmls) for (const m of xml.matchAll(/GraphId="([^"]+)"/g)) ids.add(m[1]);
+  }
+  return ids;
+}
+
+/** セルの検証（TE-07 / VL-02 の一部）。エラーなら 'error'、注意なら 'warn' */
+function cellStatus(p: Pathway, raw: Set<string>, kind: ElementKind, def: AttributeDef, id: GraphId, value: string) {
+  if (def.valueType === 'ref' && value) {
+    const ok =
+      !!p.nodes[value] ||
+      !!p.anchors[value] ||
+      !!p.interactions[value] ||
+      Object.values(p.groups).some((g) => g.graphId === value);
+    if (!ok) return raw.has(value) ? 'warn' : 'error';
+  }
+  if (kind === 'node' && def.key === 'xref.id' && !value && p.nodes[id]?.type === 'GeneProduct') return 'warn';
+  return '';
+}
+
+export function TablePanel() {
+  const { pathway: p, selection, selectionSource } = useEditor();
+  const [tab, setTab] = useState<ElementKind>('node');
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // キャンバスで選んだ要素の表へ切り替え、その行を見える位置へスクロールする（TE-08）
+  useEffect(() => {
+    if (selectionSource !== 'canvas' || selection.length === 0) return;
+    const kind = elementKind(store.getState().pathway, selection[0]);
+    if (kind && kind !== tab) setTab(kind);
+    requestAnimationFrame(() => {
+      bodyRef.current?.querySelector(`tr[data-id="${CSS.escape(selection[0])}"]`)?.scrollIntoView({ block: 'nearest' });
+    });
+  }, [selection, selectionSource]);
+
+  const { builtin, custom } = attributeDefs(p, tab);
+  const defs = [...builtin, ...custom];
+  const ids = Object.keys(tab === 'node' ? p.nodes : tab === 'interaction' ? p.interactions : p.anchors);
+  const raw = useMemo(() => rawGraphIds(p), [p.rawXml]);
+  const selected = new Set(selection);
+  const counts = {
+    node: Object.keys(p.nodes).length,
+    interaction: Object.keys(p.interactions).length,
+    anchor: Object.keys(p.anchors).length,
+  };
+
+  const hostInteraction =
+    selection.map((id) => p.interactions[id]?.graphId ?? p.anchors[id]?.interactionId).find(Boolean) ??
+    Object.keys(p.interactions)[0];
+
+  const addRow = () => {
+    const c = canvasApi.center();
+    const id = store.apply((pw) => {
+      if (tab === 'node') return addNode(pw, 'Metabolite', c);
+      if (tab === 'interaction') return addInteraction(pw, 'mim-conversion', { x: c.x - 60, y: c.y }, { x: c.x + 60, y: c.y });
+      return hostInteraction ? addAnchor(pw, hostInteraction, 0.5) : undefined;
+    });
+    if (id) store.select([id], 'table');
+  };
+
+  const addColumn = () => {
+    if (tab === 'anchor') return;
+    const key = window.prompt('追加属性のキー（GPML の <Attribute Key>）');
+    if (key?.trim()) store.apply((pw) => addCustomKey(pw, tab, key));
+  };
+
+  const removeColumn = (key: string) => {
+    if (tab === 'anchor') return;
+    if (window.confirm(`追加属性「${key}」を、すべての要素から削除しますか？`)) {
+      store.apply((pw) => removeCustomKey(pw, tab, key));
+    }
+  };
+
+  return (
+    <div className="table-panel">
+      <div className="tabs">
+        {TABS.map((t) => (
+          <button key={t.kind} className={t.kind === tab ? 'active' : ''} onClick={() => setTab(t.kind)}>
+            {t.label} <span className="count">{counts[t.kind]}</span>
+          </button>
+        ))}
+        <span className="spacer" />
+        <button onClick={addRow} disabled={tab === 'anchor' && !hostInteraction} title={tab === 'anchor' ? '選択中（なければ先頭）のエッジの中点に Anchor を追加' : undefined}>
+          ＋ 行を追加
+        </button>
+        {tab !== 'anchor' && <button onClick={addColumn}>＋ 追加属性の列</button>}
+      </div>
+
+      <div className="table-body" ref={bodyRef}>
+        <table>
+          <thead>
+            <tr>
+              <th className="col-del" />
+              {defs.map((d) => (
+                <th key={d.key} style={{ minWidth: d.width }} className={d.key.startsWith('attr:') ? 'custom' : ''}>
+                  {d.key.startsWith('attr:') ? (
+                    <>
+                      <span title="追加属性（GPML の <Attribute>）">attr:{d.label}</span>
+                      <button className="mini" onClick={() => removeColumn(d.label)} title="この列を削除">
+                        ×
+                      </button>
+                    </>
+                  ) : (
+                    d.label
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((id) => (
+              <tr
+                key={id}
+                data-id={id}
+                className={selected.has(id) ? 'selected' : ''}
+                onPointerDown={() => {
+                  if (!selected.has(id) || selection.length !== 1) store.select([id], 'table');
+                }}
+                onDoubleClick={(e) => {
+                  if ((e.target as HTMLElement).closest('input,select')) return;
+                  store.openDialog(id);
+                }}
+              >
+                <td className="col-del">
+                  <button
+                    className="mini"
+                    title="削除"
+                    onClick={() => store.apply((pw) => deleteElements(pw, [id]))}
+                  >
+                    ×
+                  </button>
+                </td>
+                {defs.map((d) => {
+                  const value = d.get(p, id);
+                  const status = cellStatus(p, raw, tab, d, id, value);
+                  return (
+                    <td
+                      key={d.key}
+                      className={status}
+                      title={d.valueType === 'ref' && value ? describeRef(p, value) : undefined}
+                    >
+                      <AttrInput
+                        def={d}
+                        p={p}
+                        id={id}
+                        value={value}
+                        mode="cell"
+                        listId={d.valueType === 'ref' || d.suggest ? `dl-${tab}-${d.key}` : undefined}
+                        onCommit={(v) => store.apply((pw) => d.set?.(pw, id, v))}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {ids.length === 0 && <p className="empty">まだ行がありません。</p>}
+        {defs
+          .filter((d) => d.valueType === 'ref' || d.suggest)
+          .map((d) => (
+            <datalist key={d.key} id={`dl-${tab}-${d.key}`}>
+              {(d.options?.(p, '') ?? [])
+                .filter((o) => o.value !== '')
+                .map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+            </datalist>
+          ))}
+      </div>
+    </div>
+  );
+}
