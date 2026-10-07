@@ -77,6 +77,20 @@ export function moveNodes(p: Pathway, ids: GraphId[], dx: number, dy: number): v
   }
 }
 
+/**
+ * ノードの中心を揃える（GE-09）。'x' は横位置（CenterX）、'y' は縦位置（CenterY）を、
+ * 選択したノード全体の外接矩形の中心に合わせる。ノードが 2 つ未満なら何もしない。
+ */
+export function alignNodeCenters(p: Pathway, ids: GraphId[], axis: 'x' | 'y'): void {
+  const nodes = ids.map((id) => p.nodes[id]).filter(Boolean);
+  if (nodes.length < 2) return;
+  const [c, size] = axis === 'x' ? (['centerX', 'width'] as const) : (['centerY', 'height'] as const);
+  const min = Math.min(...nodes.map((n) => n[c] - n[size] / 2));
+  const max = Math.max(...nodes.map((n) => n[c] + n[size] / 2));
+  const target = Math.round(((min + max) / 2) * 100) / 100;
+  for (const n of nodes) if (n[c] !== target) n[c] = target;
+}
+
 /** Interaction 全体を平行移動する。動かせるのは自由端だけ（接続済みの端は参照先に従う） */
 export function moveInteractionFreeEnds(p: Pathway, id: GraphId, dx: number, dy: number): void {
   const it = p.interactions[id];

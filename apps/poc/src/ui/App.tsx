@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { nearestPort } from '../model/attributes';
-import { addAnchor, addInteraction, addNode, deleteElements, setEndpoint } from '../model/commands';
+import { addAnchor, addInteraction, addNode, alignNodeCenters, deleteElements, setEndpoint } from '../model/commands';
 import { parseGpml, serializeGpml } from '../model/gpml';
 import { canvasApi, store, useEditor } from '../store';
 import { AttributeDialog } from './AttributeDialog';
@@ -57,6 +57,11 @@ function addAnchorToSelection() {
   store.select([id]);
 }
 
+function alignSelection(axis: 'x' | 'y') {
+  const { selection } = store.getState();
+  store.apply((p) => alignNodeCenters(p, selection, axis));
+}
+
 function deleteSelection() {
   const { selection } = store.getState();
   if (selection.length) store.apply((p) => deleteElements(p, selection));
@@ -87,6 +92,7 @@ export function App() {
   const mainRef = useRef<HTMLElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const hasInteraction = selection.some((id) => pathway.interactions[id]);
+  const canAlign = selection.filter((id) => pathway.nodes[id]).length >= 2;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -171,6 +177,24 @@ export function App() {
           ))}
           <button disabled={!hasInteraction} onClick={addAnchorToSelection} title="選択中のエッジの中点に Anchor を置く">
             ◦ Anchor
+          </button>
+        </div>
+
+        <div className="group">
+          <span className="group-label">整列</span>
+          <button
+            disabled={!canAlign}
+            onClick={() => alignSelection('y')}
+            title="縦位置の中心揃え: 選択したノード（2 つ以上）の中心の Y 座標を揃え、横一列に並べる"
+          >
+            ⇹ 上下中央
+          </button>
+          <button
+            disabled={!canAlign}
+            onClick={() => alignSelection('x')}
+            title="横位置の中心揃え: 選択したノード（2 つ以上）の中心の X 座標を揃え、縦一列に並べる"
+          >
+            ⇵ 左右中央
           </button>
         </div>
 

@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
 import { INTERACTION_ATTRS, NODE_ATTRS, customAttrDef } from './attributes';
-import { addAnchor, addInteraction, addNode, deleteElements, moveNodes, setEndpoint } from './commands';
+import { addAnchor, addInteraction, addNode, alignNodeCenters, deleteElements, moveNodes, setEndpoint } from './commands';
 import { anchorPoint, recomputePoints } from './geometry';
 import { parseGpml, serializeGpml } from './gpml';
 import { emptyPathway, type Pathway } from './types';
@@ -138,5 +138,27 @@ describe('GPML 2013a', () => {
       });
     }
     expect(maxDiff).toBeLessThan(2);
+  });
+});
+
+describe('整列', () => {
+  it('中心を外接矩形の中心に揃え、端点の X/Y も追従する', () => {
+    const { p, ids } = reaction();
+    // A: x 55〜145, B: x 55〜145, E: x 210〜290 → 外接矩形の中心は 172.5
+    const [q] = run(p, (d) => alignNodeCenters(d, [ids.s, ids.e], 'x'));
+    expect(q.nodes[ids.s].centerX).toBe(172.5);
+    expect(q.nodes[ids.e].centerX).toBe(172.5);
+    expect(q.nodes[ids.t].centerX).toBe(100);
+    expect(q.nodes[ids.s].centerY).toBe(100);
+    expect(q.interactions[ids.conv].points[0].x).toBe(172.5);
+
+    const [r] = run(p, (d) => alignNodeCenters(d, [ids.s, ids.t, ids.e], 'y'));
+    for (const id of [ids.s, ids.t, ids.e]) expect(r.nodes[id].centerY).toBe(200);
+  });
+
+  it('ノードが 1 つ以下なら何もしない', () => {
+    const { p, ids } = reaction();
+    const [q] = run(p, (d) => alignNodeCenters(d, [ids.s, ids.conv], 'x'));
+    expect(q).toBe(p);
   });
 });
