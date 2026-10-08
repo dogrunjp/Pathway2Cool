@@ -1,5 +1,5 @@
 {
-  "name": "gpml2cool",
+  "name": "pathway2cool",
   "private": true,
   "workspaces": [
     "apps/*"

@@ -141,7 +141,7 @@ export function App() {
       }}
     >
       <header className="toolbar">
-        <strong className="brand">GPML2COOL</strong>
+        <strong className="brand">Pathway2Cool</strong>
         <span className="tag">PoC</span>
         <input
           className="pathway-name"

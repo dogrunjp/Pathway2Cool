@@ -21,8 +21,8 @@ QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザ
 1. リポジトリを取得し、ルートのディレクトリへ移動する。
 
    ```sh
-   git clone https://github.com/dogrunjp/GPML2COOL.git
-   cd GPML2COOL
+   git clone https://github.com/dogrunjp/Pathway2Cool.git
+   cd Pathway2Cool
    ```
 
 2. 依存パッケージを入れる（初回と、`package-lock.json` が変わったときだけ）。npm workspaces を使っているので、`apps/poc` ではなく、リポジトリのルートで実行する。

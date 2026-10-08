@@ -1,6 +1,6 @@
 # 既存資産の調査
 
-GPML2COOL を設計するにあたり、流用・参照する 2 つの既存資産を調査した（2026-10-06 時点のスナップショット）。開発を進める中で更新はしない。QPX 互換のための恒常的な制約は CLAUDE.md にまとめている。
+Pathway2Cool を設計するにあたり、流用・参照する 2 つの既存資産を調査した（2026-10-06 時点のスナップショット）。開発を進める中で更新はしない。QPX 互換のための恒常的な制約は CLAUDE.md にまとめている。
 
 | 資産 | 場所 | 言語 | 役割 |
 |---|---|---|---|
@@ -41,15 +41,15 @@ interaction,position,GraphId
 - `interactions` の `BiologicalType` は、終点の `ArrowHead` として出力される（`Arrow`, `mim-catalysis` など）。
 - Anchor に接続する Interaction では、Anchor を **end_point** 側に書かなければならない。
 
-### 1.3 GPML2COOL に活かす点
+### 1.3 Pathway2Cool に活かす点
 
 - **3 表（ノード / リレーション / アンカー）による入力モデル**は、そのままテーブルエディタの基本形にできる。
 - **BFS レイアウトの方針**（`src/README.md`）: ルートからの距離ごとに y 座標をそろえ、同じ距離のノードを等間隔に並べ、Anchor に付くノードは Anchor から垂直方向に伸ばした先に置く。代謝経路の縦並びに向いており、LY-01 の土台にする。
 - **RelX/RelY の決め方**（`get_rel_xy.py`）: 接続先の向きから、ノードのどの辺に接続するかを決めている。
 
-### 1.4 制約・課題（GPML2COOL で解消したい点）
+### 1.4 制約・課題（Pathway2Cool で解消したい点）
 
-| 項目 | 現状 | GPML2COOL での扱い |
+| 項目 | 現状 | Pathway2Cool での扱い |
 |---|---|---|
 | CSV の分割 | `str.split(',')` で単純に分割しているため、`beta-D-fructose 1,6-bisphosphate` のようにカンマを含むラベルが壊れる | 引用符に対応した CSV パーサか、TSV を標準にする |
 | ノードサイズ | Width = 150, Height = 25 で固定 | ラベル長に合わせて自動計算し、表で指定もできるようにする |
@@ -87,11 +87,11 @@ interaction,position,GraphId
 | ズーム・選択 | d3-zoom によるズーム・パン、`zoomToFit`、Shift + ドラッグの矩形選択、Ctrl / Cmd クリックの追加選択 |
 | コメント | ノードの Comment をツールチップで表示する（always / hover / never の切り替え） |
 
-GPML2COOL の `gpml-render` は、これらを**ウィジェットや Jupyter に依存しない純粋な描画モジュール**として抽出・一般化して作る。編集用の機能（選択ハンドル、接続点、ドラッグ）は、描画層の上に別の層として重ねる。
+Pathway2Cool の `gpml-render` は、これらを**ウィジェットや Jupyter に依存しない純粋な描画モジュール**として抽出・一般化して作る。編集用の機能（選択ハンドル、接続点、ドラッグ）は、描画層の上に別の層として重ねる。
 
-### 2.3 QPX 側の仕様で、GPML2COOL の出力が満たすべき点
+### 2.3 QPX 側の仕様で、Pathway2Cool の出力が満たすべき点
 
-GPML2COOL が書き出す GPML の制約になるため、特に重要である。
+Pathway2Cool が書き出す GPML の制約になるため、特に重要である。
 
 1. **名前空間は `http://pathvisio.org/GPML/2013a` に固定**されている。ほかの名前空間（GPML 2021 など）では何も読み込まれない。
 2. **Point の `GraphRef` を読んでいない**（`point_attributes` には `GraphId` しか含まれていない）。描画には Point の **X/Y の値がそのまま使われる**。そのため、ノードを動かした後に端点の X/Y を再計算しないと、QPX ではずれて表示される。
@@ -116,4 +116,4 @@ GPML2COOL が書き出す GPML の制約になるため、特に重要である�
 | Group | 両方の Style（Group, Complex）が使われている。複数の酵素（アイソザイム）を 1 つの Group にまとめ、Group へ触媒の矢印を引いている |
 | GraphId | `b4663` のような 5 桁 16 進数と、`id1c9c1293` のような形式が混在している。GraphId のない Interaction もある |
 
-つまり、QPX の代謝パスウェイの典型は「**代謝物を mim-conversion でつなぎ、その Anchor へ、遺伝子（またはその Group）から mim-catalysis を引く**」という形である。GPML2COOL の反応テンプレート（GE-05）と反応表（TE-10）は、この形を最短の操作で作れるようにすることを狙う。
+つまり、QPX の代謝パスウェイの典型は「**代謝物を mim-conversion でつなぎ、その Anchor へ、遺伝子（またはその Group）から mim-catalysis を引く**」という形である。Pathway2Cool の反応テンプレート（GE-05）と反応表（TE-10）は、この形を最短の操作で作れるようにすることを狙う。
