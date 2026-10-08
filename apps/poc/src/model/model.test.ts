@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { INTERACTION_ATTRS, NODE_ATTRS, customAttrDef } from './attributes';
 import { addAnchor, addInteraction, addNode, alignNodeCenters, deleteElements, moveNodes, setEndpoint } from './commands';
 import { anchorPoint, recomputePoints } from './geometry';
-import { parseGpml, serializeGpml } from './gpml';
+import { GPML_NS, parseGpml, serializeGpml } from './gpml';
 import { emptyPathway, type Pathway } from './types';
 
 /** ストアと同じく、コマンドの後で座標を再計算する */
@@ -34,6 +34,42 @@ function reaction() {
     ids = { s, t, e, conv, anchor, cat };
   });
   return { p, ids };
+}
+
+/**
+ * 元の GPML（src）の要素のうち、書き出した GPML（out）に同じ形で現れないものを返す。
+ * 要素は「親/要素名 + 属性と値 + テキスト」で比べる。数値は表記ゆれ（40.0 と 40）を、
+ * スキーマの既定値は有無を区別しない（書き出しで省くものも、明示するものもある）。
+ */
+function lostElements(src: string, out: string): string[] {
+  const defaults: Record<string, string> = {
+    'DataNode/Graphics@ShapeType': 'Rectangle',
+    'DataNode/Graphics@FontWeight': 'Normal',
+    'DataNode/Graphics@FontSize': '12',
+    'DataNode/Graphics@Valign': 'Top',
+    'Interaction/Graphics@ConnectorType': 'Straight',
+    'Interaction/Graphics@LineStyle': 'Solid',
+  };
+  const canon = (xml: string) => {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+    const counts = new Map<string, number>();
+    for (const e of Array.from(doc.getElementsByTagName('*'))) {
+      const tag = `${e.parentElement?.localName ?? ''}/${e.localName}`;
+      const attrs = Array.from(e.attributes)
+        .filter((a) => !a.name.startsWith('xmlns') && defaults[`${tag}@${a.name}`] !== a.value)
+        // 読み込み時に GraphId を振るので、Interaction の GraphId は比べない
+        .filter((a) => !(tag === 'Pathway/Interaction' && a.name === 'GraphId'))
+        .map((a) => `${a.name}=${a.value !== '' && Number.isFinite(Number(a.value)) ? Number(a.value) : a.value}`)
+        .sort();
+      const text = e.children.length === 0 ? (e.textContent ?? '').trim() : '';
+      const key = `${tag} ${attrs.join(' ')} ${text}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  };
+  const a = canon(src);
+  const b = canon(out);
+  return [...a].filter(([k, n]) => (b.get(k) ?? 0) < n).map(([k]) => k);
 }
 
 describe('座標の再計算', () => {
@@ -116,14 +152,49 @@ describe('GPML 2013a', () => {
       expect(back.anchors).toEqual(p.anchors);
       expect(back.rawXml).toEqual(p.rawXml);
       expect(serializeGpml(back)).toBe(out);
-      // 元ファイルの要素数が保たれている
-      const src = readFileSync(file, 'utf8');
-      for (const tag of ['DataNode', 'Interaction', 'Anchor', 'Label', 'Shape', 'Group', 'Attribute']) {
-        const count = (s: string) => (s.match(new RegExp(`<${tag}[ >]`, 'g')) ?? []).length;
-        expect(count(out), tag).toBe(count(src));
-      }
+      // 元ファイルのすべての要素が、属性の値まで含めて残っている
+      expect(lostElements(readFileSync(file, 'utf8'), out)).toEqual([]);
     });
   }
+
+  it('モデル化していない XML 属性も書き戻す', () => {
+    const src = `<?xml version="1.0" encoding="UTF-8"?>
+<Pathway xmlns="${GPML_NS}" Name="t" Version="20240101" Organism="Bombyx mori">
+  <Graphics BoardWidth="300" BoardHeight="200" />
+  <DataNode TextLabel="A" GraphId="n1" Type="Metabolite" Future="x">
+    <Graphics CenterX="50" CenterY="50" Width="60" Height="20" FontName="Arial" FontStyle="Italic" Align="" ShapeType="Rectangle" />
+    <Xref Database="ChEBI" ID="CHEBI:1" Extra="y" />
+  </DataNode>
+  <Interaction GraphId="i1" GroupRef="g1">
+    <Graphics LineThickness="1" ExtraG="z">
+      <Point X="10" Y="10" Future="p" />
+      <Point X="20" Y="20" ArrowHead="Arrow" />
+      <Point X="30" Y="30" ArrowHead="mim-conversion" />
+      <Anchor Position="0.5" Shape="None" GraphId="a1" Future="q" />
+    </Graphics>
+    <Xref Database="" ID="" />
+  </Interaction>
+  <InfoBox CenterX="0.0" CenterY="0.0" />
+</Pathway>
+`;
+    const p = parseGpml(src);
+    expect(p.nodes.n1.extra).toEqual({
+      Future: 'x',
+      'Graphics.FontName': 'Arial',
+      'Graphics.FontStyle': 'Italic',
+      'Graphics.Align': '',
+      'Xref.Extra': 'y',
+    });
+    expect(p.interactions.i1.points[1].extra).toEqual({ ArrowHead: 'Arrow' });
+    expect(p.interactions.i1.arrowHead).toBe('mim-conversion');
+
+    // 編集しても extra は残る
+    const [moved] = run(p, (d) => moveNodes(d, ['n1'], 10, 0));
+    const out = serializeGpml(moved);
+    expect(out).toContain('FontName="Arial"');
+    expect(lostElements(src, serializeGpml(p))).toEqual([]);
+    expect(parseGpml(out).nodes.n1.extra).toEqual(p.nodes.n1.extra);
+  });
 
   it('WP550 の端点は再計算しても読み込んだ座標とほぼ一致する', () => {
     const file = samples[0];

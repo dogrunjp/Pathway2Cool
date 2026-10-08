@@ -28,6 +28,9 @@ export interface DataNode {
   comment: string;
   attributes: Record<string, string>; // GPML の <Attribute Key Value>
   extraXml: string[]; // モデル化していない子要素（BiopaxRef など）。そのまま書き戻す
+  // モデル化していない XML 属性。そのまま書き戻す。キーは要素自身なら属性名、
+  // 子要素なら 'Graphics.FontName' / 'Xref.X' のように子要素名を前に付ける
+  extra?: Record<string, string>;
 }
 
 export interface InteractionPoint {
@@ -36,6 +39,7 @@ export interface InteractionPoint {
   relY: number;
   x: number; // 書き出す座標。graphRef がある場合は常に再計算する
   y: number;
+  extra?: Record<string, string>; // 中間点の ArrowHead など、モデル化していない属性
 }
 
 export interface Interaction {
@@ -52,6 +56,7 @@ export interface Interaction {
   comment: string;
   attributes: Record<string, string>;
   extraXml: string[];
+  extra?: Record<string, string>; // DataNode と同じ形式
 }
 
 export interface Anchor {
@@ -59,6 +64,7 @@ export interface Anchor {
   interactionId: GraphId;
   position: number; // 0–1
   shape: string; // 'None' | 'Circle'
+  extra?: Record<string, string>;
 }
 
 export interface Group {

@@ -35,6 +35,31 @@ function rawXml(el: Element): string {
   return new XMLSerializer().serializeToString(el).replaceAll(` xmlns="${GPML_NS}"`, '');
 }
 
+/** モデルが読む属性（known）以外を集めて extra に入れる。prefix は子要素の属性を区別するため */
+function collectExtra(
+  out: Record<string, string>,
+  el: Element | undefined,
+  known: string[],
+  prefix = '',
+): Record<string, string> {
+  for (const a of el ? Array.from(el.attributes) : []) {
+    if (known.includes(a.name) || a.name.startsWith('xmlns')) continue;
+    out[prefix + a.name] = a.value;
+  }
+  return out;
+}
+
+/** extra が空ならフィールド自体を作らない（モデルを比較するときに差が出ないように） */
+const withExtra = (extra: Record<string, string>) => (Object.keys(extra).length ? { extra } : {});
+
+// モデルが読み書きする属性。これ以外は extra に入る
+const XREF_ATTRS = ['Database', 'ID'];
+const NODE_GRAPHICS_ATTRS = [
+  'CenterX', 'CenterY', 'Width', 'Height', 'ZOrder', 'FontWeight', 'FontSize',
+  'Valign', 'Color', 'FillColor', 'ShapeType',
+];
+const INTERACTION_GRAPHICS_ATTRS = ['ZOrder', 'ConnectorType', 'LineStyle', 'LineThickness', 'Color'];
+
 export function parseGpml(text: string): Pathway {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   const err = doc.getElementsByTagName('parsererror')[0];
@@ -128,6 +153,7 @@ function collectCommon(el: Element, p: Pathway, kind: 'node' | 'interaction') {
     comment,
     attributes,
     extraXml,
+    xrefEl: xref,
     xref: { database: xref?.getAttribute('Database') ?? '', id: xref?.getAttribute('ID') ?? '' },
   };
 }
@@ -136,6 +162,10 @@ function parseDataNode(el: Element, p: Pathway): DataNode {
   const g = children(el).find((c) => c.localName === 'Graphics');
   const attr = (name: string) => g?.getAttribute(name) ?? null;
   const zOrder = attr('ZOrder');
+  const { xrefEl, ...common } = collectCommon(el, p, 'node');
+  const extra = collectExtra({}, el, ['GraphId', 'TextLabel', 'Type', 'GroupRef']);
+  collectExtra(extra, g, NODE_GRAPHICS_ATTRS, 'Graphics.');
+  collectExtra(extra, xrefEl, XREF_ATTRS, 'Xref.');
   return {
     graphId: el.getAttribute('GraphId') ?? '',
     textLabel: el.getAttribute('TextLabel') ?? '',
@@ -147,12 +177,14 @@ function parseDataNode(el: Element, p: Pathway): DataNode {
     height: num(attr('Height'), 20),
     color: attr('Color') ?? '',
     fillColor: attr('FillColor') ?? '',
-    fontSize: num(attr('FontSize'), 10),
+    // 属性がないときは GPML 2013a スキーマの既定値（書き出すと明示されるので、値を変えてはいけない）
+    fontSize: num(attr('FontSize'), 12),
     fontWeight: attr('FontWeight') ?? 'Normal',
     shapeType: attr('ShapeType') ?? 'Rectangle',
-    valign: attr('Valign') ?? 'Middle',
+    valign: attr('Valign') ?? 'Top',
     zOrder: zOrder === null ? undefined : num(zOrder, 0),
-    ...collectCommon(el, p, 'node'),
+    ...common,
+    ...withExtra(extra),
   };
 }
 
@@ -160,14 +192,18 @@ function parseInteraction(el: Element, p: Pathway, assignId: () => string): Inte
   const g = children(el).find((c) => c.localName === 'Graphics');
   const attr = (name: string) => g?.getAttribute(name) ?? null;
   const pointEls = g ? children(g).filter((c) => c.localName === 'Point') : [];
-  const points: InteractionPoint[] = pointEls.map((pt) => {
+  const points: InteractionPoint[] = pointEls.map((pt, i) => {
     const ref = pt.getAttribute('GraphRef');
+    // 端点の ArrowHead は Interaction のフィールドで持つ。中間点の ArrowHead は extra に残す
+    const isEnd = i === 0 || i === pointEls.length - 1;
+    const known = ['X', 'Y', 'GraphRef', 'RelX', 'RelY', ...(isEnd ? ['ArrowHead'] : [])];
     return {
       ...(ref ? { graphRef: ref } : {}),
       relX: num(pt.getAttribute('RelX'), 0),
       relY: num(pt.getAttribute('RelY'), 0),
       x: num(pt.getAttribute('X'), 0),
       y: num(pt.getAttribute('Y'), 0),
+      ...withExtra(collectExtra({}, pt, known)),
     };
   });
   while (points.length < 2) points.push({ relX: 0, relY: 0, x: 0, y: 0 });
@@ -179,9 +215,14 @@ function parseInteraction(el: Element, p: Pathway, assignId: () => string): Inte
       interactionId: graphId,
       position: num(a.getAttribute('Position'), 0.5),
       shape: a.getAttribute('Shape') ?? 'None',
+      ...withExtra(collectExtra({}, a, ['GraphId', 'Position', 'Shape'])),
     };
   }
   const zOrder = attr('ZOrder');
+  const { xrefEl, ...common } = collectCommon(el, p, 'interaction');
+  const extra = collectExtra({}, el, ['GraphId']);
+  collectExtra(extra, g, INTERACTION_GRAPHICS_ATTRS, 'Graphics.');
+  collectExtra(extra, xrefEl, XREF_ATTRS, 'Xref.');
   return {
     graphId,
     points,
@@ -192,7 +233,8 @@ function parseInteraction(el: Element, p: Pathway, assignId: () => string): Inte
     lineThickness: num(attr('LineThickness'), 1),
     color: attr('Color') ?? '',
     zOrder: zOrder === null ? undefined : num(zOrder, 0),
-    ...collectCommon(el, p, 'interaction'),
+    ...common,
+    ...withExtra(extra),
   };
 }
 
@@ -216,6 +258,20 @@ function attrs(pairs: [string, string | number | undefined][]): string {
     .join('');
 }
 
+const EXTRA_PREFIXES = ['Graphics.', 'Xref.'];
+
+/** extra のうち prefix の付いたもの（prefix が空なら要素自身のもの）を書き出す。空文字の値もそのまま残す */
+function extraAttrs(extra: Record<string, string> | undefined, prefix = ''): string {
+  return Object.entries(extra ?? {})
+    .filter(([k]) => (prefix ? k.startsWith(prefix) : !EXTRA_PREFIXES.some((x) => k.startsWith(x))))
+    .map(([k, v]) => ` ${k.slice(prefix.length)}="${esc(v)}"`)
+    .join('');
+}
+
+function writeXref(el: DataNode | Interaction): string {
+  return `    <Xref Database="${esc(el.xref.database)}" ID="${esc(el.xref.id)}"${extraAttrs(el.extra, 'Xref.')} />`;
+}
+
 function commonChildren(el: DataNode | Interaction): string[] {
   const out: string[] = [];
   if (el.comment) out.push(`    <Comment>${esc(el.comment).replaceAll('&#xA;', '\n')}</Comment>`);
@@ -225,7 +281,7 @@ function commonChildren(el: DataNode | Interaction): string[] {
 }
 
 function writeDataNode(n: DataNode): string {
-  const lines = [`  <DataNode${attrs([['TextLabel', n.textLabel], ['GraphId', n.graphId], ['Type', n.type], ['GroupRef', n.groupRef]])}>`];
+  const lines = [`  <DataNode${attrs([['TextLabel', n.textLabel], ['GraphId', n.graphId], ['Type', n.type], ['GroupRef', n.groupRef]])}${extraAttrs(n.extra)}>`];
   lines.push(...commonChildren(n));
   lines.push(
     `    <Graphics${attrs([
@@ -240,15 +296,15 @@ function writeDataNode(n: DataNode): string {
       ['Color', n.color],
       ['FillColor', n.fillColor],
       ['ShapeType', n.shapeType],
-    ])} />`,
+    ])}${extraAttrs(n.extra, 'Graphics.')} />`,
   );
-  lines.push(`    <Xref Database="${esc(n.xref.database)}" ID="${esc(n.xref.id)}" />`);
+  lines.push(writeXref(n));
   lines.push('  </DataNode>');
   return lines.join('\n');
 }
 
 function writeInteraction(it: Interaction, p: Pathway): string {
-  const lines = [`  <Interaction GraphId="${esc(it.graphId)}">`];
+  const lines = [`  <Interaction GraphId="${esc(it.graphId)}"${extraAttrs(it.extra)}>`];
   lines.push(...commonChildren(it));
   lines.push(
     `    <Graphics${attrs([
@@ -257,7 +313,7 @@ function writeInteraction(it: Interaction, p: Pathway): string {
       ['LineStyle', it.lineStyle === 'Broken' ? 'Broken' : undefined],
       ['LineThickness', it.lineThickness],
       ['Color', it.color],
-    ])}>`,
+    ])}${extraAttrs(it.extra, 'Graphics.')}>`,
   );
   it.points.forEach((pt, i) => {
     const arrow = i === 0 ? it.startArrowHead : i === it.points.length - 1 ? it.arrowHead : '';
@@ -269,15 +325,15 @@ function writeInteraction(it: Interaction, p: Pathway): string {
         ['RelX', pt.graphRef ? pt.relX : undefined],
         ['RelY', pt.graphRef ? pt.relY : undefined],
         ['ArrowHead', arrow],
-      ])} />`,
+      ])}${extraAttrs(pt.extra)} />`,
     );
   });
   for (const a of Object.values(p.anchors)) {
     if (a.interactionId !== it.graphId) continue;
-    lines.push(`      <Anchor${attrs([['Position', a.position], ['Shape', a.shape], ['GraphId', a.graphId]])} />`);
+    lines.push(`      <Anchor${attrs([['Position', a.position], ['Shape', a.shape], ['GraphId', a.graphId]])}${extraAttrs(a.extra)} />`);
   }
   lines.push('    </Graphics>');
-  lines.push(`    <Xref Database="${esc(it.xref.database)}" ID="${esc(it.xref.id)}" />`);
+  lines.push(writeXref(it));
   lines.push('  </Interaction>');
   return lines.join('\n');
 }
@@ -337,7 +393,7 @@ export function rawGraphics(raw: Record<string, string[]>): RawGraphic[] {
         height: num(attr('Height'), 0),
         shapeType: attr('ShapeType') ?? (tag === 'Label' ? 'None' : 'Rectangle'),
         color: attr('Color') ?? '',
-        fontSize: num(attr('FontSize'), 10),
+        fontSize: num(attr('FontSize'), 12),
         fontWeight: attr('FontWeight') ?? 'Normal',
       });
     }
