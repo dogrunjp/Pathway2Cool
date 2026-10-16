@@ -74,9 +74,15 @@ export interface Group {
   rawXml?: string; // 読み込んだ要素。PoC では Group を編集しないので、そのまま書き戻す
 }
 
-export interface Pathway {
+/** パスウェイの属性（ルート要素 <Pathway> の属性）のうち、モデル化して編集できるもの（AT-06） */
+export interface PathwayInfo {
   name: string;
   organism: string;
+  dataSource: string; // Data-Source
+  author: string;
+}
+
+export interface Pathway extends PathwayInfo {
   boardWidth: number;
   boardHeight: number;
   nodes: Record<GraphId, DataNode>;
@@ -88,13 +94,15 @@ export interface Pathway {
   // PoC ではモデル化していない Pathway 直下の要素（Label, Shape, Biopax など）。
   // タグ名ごとに生 XML を保持して、書き出し時にスキーマ順で戻す
   rawXml: Record<string, string[]>;
-  rawPathwayAttrs: Record<string, string>;
+  rawPathwayAttrs: Record<string, string>; // PathwayInfo 以外のルート属性（Version, Last-Modified など）
 }
 
 export function emptyPathway(): Pathway {
   return {
     name: 'New pathway',
     organism: '',
+    dataSource: '',
+    author: '',
     boardWidth: 800,
     boardHeight: 600,
     nodes: {},

@@ -3,7 +3,7 @@
 
 import { newGraphId } from './ids';
 import type { Pt } from './geometry';
-import type { DataNode, ElementKind, GraphId, Interaction, Pathway } from './types';
+import type { DataNode, ElementKind, GraphId, Interaction, Pathway, PathwayInfo } from './types';
 
 export const NODE_DEFAULTS: Record<string, Partial<DataNode>> = {
   Metabolite: { width: 90, height: 25, color: '0000ff' },
@@ -191,6 +191,11 @@ export function setCustomAttribute(
   addCustomKey(p, kind, key);
   if (value === '') delete el.attributes[key];
   else el.attributes[key] = value;
+}
+
+/** パスウェイの属性（Name, Organism など）を変える。空文字は「属性なし」として書き出さない */
+export function setPathwayInfo(p: Pathway, info: Partial<PathwayInfo>): void {
+  for (const [k, v] of Object.entries(info) as [keyof PathwayInfo, string][]) p[k] = v.trim();
 }
 
 export function elementKind(p: Pathway, id: GraphId): ElementKind | undefined {

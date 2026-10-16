@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { nearestPort } from '../model/attributes';
-import { addAnchor, addInteraction, addNode, alignNodeCenters, deleteElements, setEndpoint } from '../model/commands';
+import {
+  addAnchor,
+  addInteraction,
+  addNode,
+  alignNodeCenters,
+  deleteElements,
+  setEndpoint,
+  setPathwayInfo,
+} from '../model/commands';
 import { parseGpml, serializeGpml } from '../model/gpml';
 import { canvasApi, store, useEditor } from '../store';
 import { AttributeDialog } from './AttributeDialog';
@@ -149,8 +157,10 @@ export function App() {
           defaultValue={pathway.name}
           title="Pathway Name"
           onBlur={(e) => {
-            const v = e.target.value;
-            if (v !== pathway.name) store.apply((p) => void (p.name = v));
+            const v = e.target.value.trim();
+            // Name は GPML の必須属性なので、空にしたら元に戻す
+            if (v && v !== pathway.name) store.apply((p) => setPathwayInfo(p, { name: v }));
+            else e.target.value = pathway.name;
           }}
         />
 

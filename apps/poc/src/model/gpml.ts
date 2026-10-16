@@ -2,7 +2,14 @@
 // モデル化していない要素は生 XML として保持し、書き出し時にスキーマの順序で戻す。
 
 import { newGraphId } from './ids';
-import { emptyPathway, type DataNode, type Interaction, type InteractionPoint, type Pathway } from './types';
+import {
+  emptyPathway,
+  type DataNode,
+  type Interaction,
+  type InteractionPoint,
+  type Pathway,
+  type PathwayInfo,
+} from './types';
 
 export const GPML_NS = 'http://pathvisio.org/GPML/2013a';
 
@@ -21,6 +28,19 @@ const PATHWAY_CHILD_ORDER = [
   'InfoBox',
   'Legend',
   'Biopax',
+];
+
+/** ルート要素の属性のうち、PathwayInfo として読み書きするもの */
+const PATHWAY_INFO_ATTRS: [string, keyof PathwayInfo][] = [
+  ['Name', 'name'],
+  ['Organism', 'organism'],
+  ['Data-Source', 'dataSource'],
+  ['Author', 'author'],
+];
+
+/** GPML 2013a のスキーマで、ルート要素の属性が並ぶ順序 */
+const PATHWAY_ATTR_ORDER = [
+  'Name', 'Data-Source', 'Version', 'Author', 'Maintainer', 'Email', 'License', 'Last-Modified', 'Organism',
 ];
 
 // ---------- 読み込み ----------
@@ -71,10 +91,9 @@ export function parseGpml(text: string): Pathway {
   }
 
   const p = emptyPathway();
-  p.name = root.getAttribute('Name') ?? '';
-  p.organism = root.getAttribute('Organism') ?? '';
+  for (const [attr, field] of PATHWAY_INFO_ATTRS) p[field] = root.getAttribute(attr) ?? '';
   for (const a of Array.from(root.attributes)) {
-    if (a.name === 'Name' || a.name === 'Organism' || a.name.startsWith('xmlns')) continue;
+    if (PATHWAY_INFO_ATTRS.some(([attr]) => attr === a.name) || a.name.startsWith('xmlns')) continue;
     p.rawPathwayAttrs[a.name] = a.value;
   }
 
@@ -356,7 +375,13 @@ export function serializeGpml(p: Pathway): string {
   const body = [...PATHWAY_CHILD_ORDER, ...unknownTags].flatMap((t) =>
     sections[t] ?? (p.rawXml[t] ?? []).map((x) => `  ${x}`),
   );
-  const rootAttrs = attrs([['Name', p.name], ...Object.entries(p.rawPathwayAttrs), ['Organism', p.organism]]);
+  // スキーマの順に並べ、スキーマにない属性は最後に置く
+  const info = Object.fromEntries(PATHWAY_INFO_ATTRS.map(([attr, field]) => [attr, p[field]]));
+  const rootValue = (attr: string): string | undefined => info[attr] ?? p.rawPathwayAttrs[attr];
+  const rootAttrs = attrs([
+    ...PATHWAY_ATTR_ORDER.map((a): [string, string | undefined] => [a, rootValue(a)]),
+    ...Object.entries(p.rawPathwayAttrs).filter(([a]) => !PATHWAY_ATTR_ORDER.includes(a)),
+  ]);
   return `<?xml version="1.0" encoding="UTF-8"?>\n<Pathway xmlns="${GPML_NS}"${rootAttrs}>\n${body.join('\n')}\n</Pathway>\n`;
 }
 

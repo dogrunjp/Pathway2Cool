@@ -92,6 +92,7 @@ GUI エディタ（SVG キャンバス）とテーブルエディタを、**1 �
 
 - 境界（↔）はドラッグで幅を変えられる。片方を最大化・折りたたみできる。
 - 選択状態は両ビューで共有する。キャンバスでノードを選ぶと表の該当行が選ばれてスクロールし、表で行を選ぶとキャンバスの該当要素が強調される（TE-08）。
+- テーブルエディタには、3 表のタブに加えて「パスウェイ」タブを置き、パスウェイ自体の属性（ルート要素の属性、AT-06）をフォームで編集する。
 - テーブルの 1 行と、キャンバスの 1 要素は同じレコード（GraphId で識別）を表す。属性パネルの項目と表の列は、同じ属性定義から作る（6 章）。
 
 ---
@@ -196,6 +197,8 @@ txt2gpml のノート（ノード）・リレーション・アンカーの 3 �
 | AT-03 | 追加属性は、属性パネルでは「追加属性」欄に、テーブルでは列（`attr:<Key>`）として表示する。どちらかで新しいキーを追加すると、もう片方にも欄・列が現れる | M |
 | AT-04 | 追加属性のキーを一括で改名・削除できる（全要素に適用） | S |
 | AT-05 | 追加属性のキーごとに、値の型（文字列 / 数値 / 真偽 / 選択肢）を定義できる。定義はパスウェイごとに保持する | C |
+| AT-06 | **パスウェイの属性**（GPML のルート要素 `<Pathway>` の属性）のうち、Name, Organism, Data-Source（画面上の表示は Source）, Author を、テーブルエディタの「パスウェイ」タブで編集できる。読み込んだ値は保持し、編集していない属性はそのまま書き戻す | M |
+| AT-07 | AT-06 以外のパスウェイの属性（Maintainer, Email, Version, License, Last-Modified）と、Pathway 直下の `<Comment>`（説明文）を編集できる | S |
 
 ### 4.8 識別子・データベース連携（将来）
 
@@ -214,7 +217,8 @@ GPML 2013a の構造に沿ったうえで、編集しやすいように正規化
 ```ts
 interface Pathway {
   name: string; organism: string; version?: string; author?: string;
-  dataSource?: string; lastModified?: string; description?: string;
+  maintainer?: string; email?: string; license?: string;
+  dataSource?: string; lastModified?: string; description?: string;  // description は Pathway 直下の <Comment>（AT-07）
   boardWidth: number; boardHeight: number;
   nodes: Map<GraphId, DataNode>;
   interactions: Map<GraphId, Interaction>;
@@ -362,6 +366,6 @@ apps/
 4. **共有描画パッケージ**: `gpml-render` を qpx_widgets から使う形に、QPX 側も改修するか（する場合の時期）。
 5. **ホスティング先**: GitHub Pages で公開するか、組織内に限定するか。
 6. **反応表（TE-10）**: 可逆反応の表現（双方向矢印にするか、2 本の Interaction にするか）、補因子（ATP / NAD+ など）の扱い。
-7. **リポジトリ名**: `Pathway2Cool`（旧称 `GPML2COOL`）。GitHub リポジトリは改名済み。ローカルディレクトリの改名は未実施。
+7. **リポジトリ名**: `Pathway2Cool`（旧称 `GPML2COOL`）。GitHub リポジトリは改名済み。
 8. **追加属性の範囲**: 追加属性を付けられるのはノードと Interaction だけでよいか（Anchor・Group にも必要か）。QPX 側で追加属性を表示・利用する予定はあるか。
 9. **基本属性の確定**: 属性パネルとテーブルに出す基本属性の一覧（5 章のモデルのうち、どれを表の列として既定で表示するか）。

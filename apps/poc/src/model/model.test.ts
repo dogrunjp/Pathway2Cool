@@ -2,7 +2,16 @@ import { existsSync, readFileSync } from 'node:fs';
 import { produce } from 'immer';
 import { describe, expect, it } from 'vitest';
 import { INTERACTION_ATTRS, NODE_ATTRS, customAttrDef } from './attributes';
-import { addAnchor, addInteraction, addNode, alignNodeCenters, deleteElements, moveNodes, setEndpoint } from './commands';
+import {
+  addAnchor,
+  addInteraction,
+  addNode,
+  alignNodeCenters,
+  deleteElements,
+  moveNodes,
+  setEndpoint,
+  setPathwayInfo,
+} from './commands';
 import { anchorPoint, recomputePoints } from './geometry';
 import { GPML_NS, parseGpml, serializeGpml } from './gpml';
 import { emptyPathway, type Pathway } from './types';
@@ -194,6 +203,31 @@ describe('GPML 2013a', () => {
     expect(out).toContain('FontName="Arial"');
     expect(lostElements(src, serializeGpml(p))).toEqual([]);
     expect(parseGpml(out).nodes.n1.extra).toEqual(p.nodes.n1.extra);
+  });
+
+  it('パスウェイの属性を編集でき、ほかのルート属性はスキーマの順で書き戻す', () => {
+    const src = `<?xml version="1.0" encoding="UTF-8"?>
+<Pathway xmlns="${GPML_NS}" Name="t" Version="20240101" Author="A" Last-Modified="2024" Organism="Bombyx mori" Future="x">
+  <Comment>description</Comment>
+  <Graphics BoardWidth="300" BoardHeight="200" />
+  <InfoBox CenterX="0.0" CenterY="0.0" />
+</Pathway>
+`;
+    const p = parseGpml(src);
+    expect([p.name, p.organism, p.dataSource, p.author]).toEqual(['t', 'Bombyx mori', '', 'A']);
+    expect(p.rawPathwayAttrs).toEqual({ Version: '20240101', 'Last-Modified': '2024', Future: 'x' });
+    expect(lostElements(src, serializeGpml(p))).toEqual([]);
+
+    const [edited] = run(p, (d) =>
+      setPathwayInfo(d, { name: ' Glycolysis ', organism: 'Homo sapiens', dataSource: 'KEGG', author: '' }),
+    );
+    const out = serializeGpml(edited);
+    expect(out).toContain(
+      'Name="Glycolysis" Data-Source="KEGG" Version="20240101" Last-Modified="2024" Organism="Homo sapiens" Future="x">',
+    );
+    expect(out).toContain('<Comment>description</Comment>');
+    const back = parseGpml(out);
+    expect([back.name, back.organism, back.dataSource, back.author]).toEqual(['Glycolysis', 'Homo sapiens', 'KEGG', '']);
   });
 
   it('WP550 の端点は再計算しても読み込んだ座標とほぼ一致する', () => {
