@@ -16,6 +16,12 @@ QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザ
 - Node.js 20.13 以上（npm が付属する）
 - 最新の Chrome / Edge / Firefox / Safari
 
+Node.js が入っていない場合は、次のどれかの方法で LTS 版を入れる。入れたら、新しく開いたターミナルで `node -v` を実行し、バージョンが表示されることを確かめる。
+
+- **インストーラ（macOS / Windows 共通）**: [nodejs.org](https://nodejs.org/) から LTS 版のインストーラをダウンロードして実行する。
+- **Homebrew（macOS）**: `brew install node`
+- **winget（Windows）**: `winget install OpenJS.NodeJS.LTS`
+
 ### 起動手順
 
 1. リポジトリを取得し、ルートのディレクトリへ移動する。
@@ -70,5 +76,5 @@ npm run preview -w apps/poc        # ビルド結果をローカルで確認
 
 ## 関連プロジェクト
 
-- txt2gpml — テキストから GPML を生成する Python ツール
-- QPX / qpx_widgets — GPML のパスウェイと発現データを Jupyter で表示するツール
+- [txt2gpml](https://github.com/dogrun-inc/txt2gpml) — テキストから GPML を生成する Python ツール
+- [QPX](https://github.com/bonohu/qpx) / qpx_widgets — GPML のパスウェイと発現データを Jupyter で表示するツール
