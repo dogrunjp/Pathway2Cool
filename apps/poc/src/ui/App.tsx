@@ -17,10 +17,10 @@ import { TablePanel } from './TablePanel';
 
 const NODE_BUTTONS = ['Metabolite', 'GeneProduct', 'Pathway'];
 const EDGE_BUTTONS = [
-  { arrowHead: 'mim-conversion', label: '変換', icon: '→' },
-  { arrowHead: 'mim-catalysis', label: '触媒', icon: '⊸' },
-  { arrowHead: 'Arrow', label: '矢印', icon: '➝' },
-  { arrowHead: 'mim-inhibition', label: '阻害', icon: '⊣' },
+  { arrowHead: 'mim-conversion', label: 'Conversion', icon: '→' },
+  { arrowHead: 'mim-catalysis', label: 'Catalysis', icon: '⊸' },
+  { arrowHead: 'Arrow', label: 'Arrow', icon: '➝' },
+  { arrowHead: 'mim-inhibition', label: 'Inhibition', icon: '⊣' },
 ];
 
 const isEditable = (t: EventTarget | null) =>
@@ -90,7 +90,7 @@ async function openGpml(file: File) {
     store.load(parseGpml(await file.text()));
     requestAnimationFrame(() => canvasApi.fit());
   } catch (e) {
-    window.alert(`GPML を読み込めませんでした。\n${(e as Error).message}`);
+    window.alert(`Could not open the GPML file.\n${(e as Error).message}`);
   }
 }
 
@@ -165,7 +165,7 @@ export function App() {
         />
 
         <div className="group">
-          <span className="group-label">ノード</span>
+          <span className="group-label">Node</span>
           {NODE_BUTTONS.map((t) => (
             <button key={t} className={`node-btn ${t}`} onClick={() => addNodeOfType(t)}>
               ＋ {t}
@@ -174,43 +174,43 @@ export function App() {
         </div>
 
         <div className="group">
-          <span className="group-label">エッジ</span>
+          <span className="group-label">Edge</span>
           {EDGE_BUTTONS.map((b) => (
             <button
               key={b.arrowHead}
               className={edgeType === b.arrowHead ? 'active' : ''}
-              title={`${b.arrowHead}。ノードを 2 つ選んでいればその 2 つをつなぐ。接続点からドラッグして作るエッジの種類にもなる`}
+              title={`${b.arrowHead}. Connects the two selected nodes, if any. Also sets the type of edges dragged from a port`}
               onClick={() => addEdge(b.arrowHead)}
             >
               {b.icon} {b.label}
             </button>
           ))}
-          <button disabled={!hasInteraction} onClick={addAnchorToSelection} title="選択中のエッジの中点に Anchor を置く">
+          <button disabled={!hasInteraction} onClick={addAnchorToSelection} title="Add an anchor at the midpoint of the selected edge">
             ◦ Anchor
           </button>
         </div>
 
         <div className="group">
-          <span className="group-label">整列</span>
+          <span className="group-label">Align</span>
           <button
             disabled={!canAlign}
             onClick={() => alignSelection('y')}
-            title="縦位置の中心揃え: 選択したノード（2 つ以上）の中心の Y 座標を揃え、横一列に並べる"
+            title="Align vertical centers: give the selected nodes (2 or more) the same center Y, in a horizontal row"
           >
-            ⇹ 上下中央
+            ⇹ Middle
           </button>
           <button
             disabled={!canAlign}
             onClick={() => alignSelection('x')}
-            title="横位置の中心揃え: 選択したノード（2 つ以上）の中心の X 座標を揃え、縦一列に並べる"
+            title="Align horizontal centers: give the selected nodes (2 or more) the same center X, in a vertical column"
           >
-            ⇵ 左右中央
+            ⇵ Center
           </button>
         </div>
 
         <div className="group">
           <button disabled={selection.length === 0} onClick={deleteSelection} title="Delete">
-            削除
+            Delete
           </button>
           <button disabled={!canUndo} onClick={() => store.undo()} title="⌘Z">
             ↶
@@ -218,14 +218,14 @@ export function App() {
           <button disabled={!canRedo} onClick={() => store.redo()} title="⇧⌘Z">
             ↷
           </button>
-          <button onClick={() => canvasApi.fit()}>全体表示</button>
+          <button onClick={() => canvasApi.fit()}>Fit</button>
         </div>
 
         <span className="spacer" />
         <div className="group">
-          <button onClick={() => fileRef.current?.click()}>GPML を開く</button>
+          <button onClick={() => fileRef.current?.click()}>Open GPML</button>
           <button className="primary" onClick={saveGpml}>
-            GPML を保存
+            Save GPML
           </button>
           <input
             ref={fileRef}

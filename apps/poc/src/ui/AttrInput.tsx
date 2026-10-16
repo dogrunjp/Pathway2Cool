@@ -32,7 +32,7 @@ export function AttrInput({ def, p, id, value, onCommit, mode, listId }: Props) 
     def.valueType === 'enum' || def.valueType === 'port' || (def.valueType === 'ref' && mode === 'form');
   if (asSelect) {
     const options = def.options?.(p, id) ?? [];
-    if (!options.some((o) => o.value === value)) options.unshift({ value, label: value || '（なし）' });
+    if (!options.some((o) => o.value === value)) options.unshift({ value, label: value || '(none)' });
     return (
       <select
         value={draft}

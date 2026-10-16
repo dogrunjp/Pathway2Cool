@@ -17,16 +17,17 @@ Node 20.13 で動くように、Vite 6 / Vitest 3 を使っている（Vite 7 �
 | 操作 | 内容 |
 |---|---|
 | ノード追加 | ツールバーの「＋ Metabolite / GeneProduct / Pathway」で、表示中の中心付近に置く |
-| エッジ追加 | 「変換 / 触媒 / 矢印 / 阻害」で未接続のエッジを置く。ノードを 2 つ選んで（Shift + クリック）押すと、その 2 つを最寄りの接続点でつなぐ |
+| エッジ追加 | 「Conversion / Catalysis / Arrow / Inhibition」で未接続のエッジを置く。ノードを 2 つ選んで（Shift + クリック）押すと、その 2 つを最寄りの接続点でつなぐ |
 | 接続点 | ノードにマウスを乗せると、四隅と各辺の中点に接続点（○）が出る。ここからドラッグするとエッジを作れる |
 | 端点の付け替え | エッジを選ぶと両端にハンドルが出る。ノードの近くで離すと最寄りの接続点（RelX / RelY）に、Anchor の上で離すと Anchor に、別のエッジの線上で離すと Anchor を作ってそこに接続する |
 | Anchor | 選んだエッジに「◦ Anchor」で中点に置く。ドラッグで線に沿って動かせる |
 | ドラッグ | ノード（複数選択可）、未接続のエッジ、Anchor を動かせる。つながっている端点の X/Y は自動で再計算される |
-| 整列 | ノードを 2 つ以上選んで「⇹ 上下中央」（縦位置の中心揃え: CenterY を揃えて横一列）または「⇵ 左右中央」（横位置の中心揃え: CenterX を揃えて縦一列）を押す。揃える先は、選択したノード全体の外接矩形の中心。エッジ・Anchor は対象外で、つながっている端点は追従する |
+| 整列 | ノードを 2 つ以上選んで「⇹ Middle」（縦位置の中心揃え: CenterY を揃えて横一列）または「⇵ Center」（横位置の中心揃え: CenterX を揃えて縦一列）を押す。揃える先は、選択したノード全体の外接矩形の中心。エッジ・Anchor は対象外で、つながっている端点は追従する |
 | 属性編集 | ダブルクリック（キャンバスでもテーブルの行でも）で属性ダイアログを開く。属性は WP550 で使われている DataNode / Interaction / Anchor の属性と、追加属性（`<Attribute Key Value>`） |
-| パスウェイの属性 | テーブル側の「パスウェイ」タブで、Name, Organism, Source（GPML の Data-Source）, Author を編集する。Enter またはフォーカス移動で確定する。Name は必須で、空にすると元の値に戻る。Name はツールバーでも編集できる |
+| パスウェイの属性 | テーブル側の「Pathway」タブで、Name, Organism, Source（GPML の Data-Source）, Author を編集する。Enter またはフォーカス移動で確定する。Name は必須で、空にすると元の値に戻る。Name はツールバーでも編集できる |
 | テーブル | ノード / エッジ / アンカーの 3 表。キャンバスでの編集はすぐに表へ反映される。セルを直接編集すると、Enter またはフォーカス移動で確定してキャンバスへ反映される |
 | 選択の同期 | キャンバスで選ぶと該当する表に切り替わり、行が強調される。行をクリックするとキャンバス側も選択される |
+| 画面の言語 | ボタン・タブ・ダイアログなど、画面の表示は英語（requirements.md 7 章の国際化。最初は英語のみ） |
 | その他 | Undo / Redo（⌘Z / ⇧⌘Z）、Delete で削除、ホイールでズーム、背景ドラッグでパン、GPML を開く（ドラッグ＆ドロップ可）・保存 |
 
 ## 構成
@@ -57,4 +58,4 @@ PoC では割り切ったが、本来の運用では必要になる機能。
 | 機能 | 要件 | PoC の現状 | 必要なこと |
 |---|---|---|---|
 | Group（複数のノードをまとめる GPML の構造） | GE-10, TE-11, RD-04 | 読み込んだ Group は生 XML のまま書き戻し、枠の表示と端点の参照先としてだけ扱う。ノードの GroupRef には既存の Group を選べる | 選択したノードから Group / Complex を作る・解除する、メンバーの追加・削除、Style などの Group の属性の編集、Group ごとの移動、Group 表 |
-| パスウェイの属性（GPML のルート要素）の残り | AT-07 | Name, Organism, Data-Source, Author は「パスウェイ」タブで編集できる（AT-06）。そのほかの属性と、Pathway 直下の Comment は保持して書き戻すだけ | Maintainer, Email, Version, License, Last-Modified と Pathway 直下の Comment を「パスウェイ」タブで編集できるようにする |
+| パスウェイの属性（GPML のルート要素）の残り | AT-07 | Name, Organism, Data-Source, Author は「Pathway」タブで編集できる（AT-06）。そのほかの属性と、Pathway 直下の Comment は保持して書き戻すだけ | Maintainer, Email, Version, License, Last-Modified と Pathway 直下の Comment を「Pathway」タブで編集できるようにする |

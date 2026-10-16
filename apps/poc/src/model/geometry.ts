@@ -14,14 +14,14 @@ export interface Rect {
 
 /** ノードの接続点（RelX / RelY）。四隅と各辺の中点（requirements: エッジの接続位置） */
 export const PORTS: { name: string; relX: number; relY: number }[] = [
-  { name: '左上', relX: -1, relY: -1 },
-  { name: '上', relX: 0, relY: -1 },
-  { name: '右上', relX: 1, relY: -1 },
-  { name: '右', relX: 1, relY: 0 },
-  { name: '右下', relX: 1, relY: 1 },
-  { name: '下', relX: 0, relY: 1 },
-  { name: '左下', relX: -1, relY: 1 },
-  { name: '左', relX: -1, relY: 0 },
+  { name: 'top-left', relX: -1, relY: -1 },
+  { name: 'top', relX: 0, relY: -1 },
+  { name: 'top-right', relX: 1, relY: -1 },
+  { name: 'right', relX: 1, relY: 0 },
+  { name: 'bottom-right', relX: 1, relY: 1 },
+  { name: 'bottom', relX: 0, relY: 1 },
+  { name: 'bottom-left', relX: -1, relY: 1 },
+  { name: 'left', relX: -1, relY: 0 },
 ];
 
 export function portName(relX: number, relY: number): string | undefined {

@@ -439,8 +439,8 @@ export function Canvas() {
       <div className="canvas-status">
         <span>
           {dragKind === 'endpoint'
-            ? '接続点・Anchor・エッジの線上で離すと接続します（線上なら Anchor を作成）'
-            : 'ノードの接続点（○）からドラッグでエッジ作成 / ダブルクリックで属性編集 / ホイールでズーム'}
+            ? 'Drop on a port, an anchor, or an edge to connect (dropping on an edge creates an anchor)'
+            : 'Drag from a node port (○) to create an edge / Double-click to edit attributes / Scroll to zoom'}
         </span>
         <span>
           {cursor ? `${Math.round(cursor.x)}, ${Math.round(cursor.y)}  ` : ''}
@@ -566,7 +566,7 @@ function NodeView({ n, k, selected, showPorts, activePort, onDown, onPortDown, o
               strokeWidth={1 / k}
               onPointerDown={(e) => onPortDown(e, port.relX, port.relY)}
             >
-              <title>{`${port.name}（RelX=${port.relX}, RelY=${port.relY}）からエッジを作成`}</title>
+              <title>{`Create an edge from ${port.name} (RelX=${port.relX}, RelY=${port.relY})`}</title>
             </circle>
           );
         })}

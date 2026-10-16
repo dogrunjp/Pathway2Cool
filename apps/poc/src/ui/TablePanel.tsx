@@ -18,10 +18,10 @@ import { PathwayForm } from './PathwayForm';
 type Tab = ElementKind | 'pathway';
 
 const TABS: { kind: Tab; label: string }[] = [
-  { kind: 'pathway', label: 'パスウェイ' },
-  { kind: 'node', label: 'ノード' },
-  { kind: 'interaction', label: 'エッジ' },
-  { kind: 'anchor', label: 'アンカー' },
+  { kind: 'pathway', label: 'Pathway' },
+  { kind: 'node', label: 'Node' },
+  { kind: 'interaction', label: 'Edge' },
+  { kind: 'anchor', label: 'Anchor' },
 ];
 
 /** PoC でモデル化していない要素（Shape など）の GraphId */
@@ -90,13 +90,13 @@ export function TablePanel() {
 
   const addColumn = () => {
     if (kind === 'anchor') return;
-    const key = window.prompt('追加属性のキー（GPML の <Attribute Key>）');
+    const key = window.prompt('Custom attribute key (GPML <Attribute Key>)');
     if (key?.trim()) store.apply((pw) => addCustomKey(pw, kind, key));
   };
 
   const removeColumn = (key: string) => {
     if (kind === 'anchor') return;
-    if (window.confirm(`追加属性「${key}」を、すべての要素から削除しますか？`)) {
+    if (window.confirm(`Remove the custom attribute "${key}" from all elements?`)) {
       store.apply((pw) => removeCustomKey(pw, kind, key));
     }
   };
@@ -112,10 +112,10 @@ export function TablePanel() {
         <span className="spacer" />
         {tab !== 'pathway' && (
           <>
-            <button onClick={addRow} disabled={tab === 'anchor' && !hostInteraction} title={tab === 'anchor' ? '選択中（なければ先頭）のエッジの中点に Anchor を追加' : undefined}>
-              ＋ 行を追加
+            <button onClick={addRow} disabled={tab === 'anchor' && !hostInteraction} title={tab === 'anchor' ? 'Add an anchor at the midpoint of the selected edge (or the first edge)' : undefined}>
+              ＋ Add row
             </button>
-            {tab !== 'anchor' && <button onClick={addColumn}>＋ 追加属性の列</button>}
+            {tab !== 'anchor' && <button onClick={addColumn}>＋ Add attribute column</button>}
           </>
         )}
       </div>
@@ -132,8 +132,8 @@ export function TablePanel() {
                   <th key={d.key} style={{ minWidth: d.width }} className={d.key.startsWith('attr:') ? 'custom' : ''}>
                     {d.key.startsWith('attr:') ? (
                       <>
-                        <span title="追加属性（GPML の <Attribute>）">attr:{d.label}</span>
-                        <button className="mini" onClick={() => removeColumn(d.label)} title="この列を削除">
+                        <span title="Custom attribute (GPML <Attribute>)">attr:{d.label}</span>
+                        <button className="mini" onClick={() => removeColumn(d.label)} title="Delete this column">
                           ×
                         </button>
                       </>
@@ -161,7 +161,7 @@ export function TablePanel() {
                   <td className="col-del">
                     <button
                       className="mini"
-                      title="削除"
+                      title="Delete"
                       onClick={() => store.apply((pw) => deleteElements(pw, [id]))}
                     >
                       ×
@@ -192,7 +192,7 @@ export function TablePanel() {
               ))}
             </tbody>
           </table>
-          {ids.length === 0 && <p className="empty">まだ行がありません。</p>}
+          {ids.length === 0 && <p className="empty">No rows yet.</p>}
           {defs
             .filter((d) => d.valueType === 'ref' || d.suggest)
             .map((d) => (

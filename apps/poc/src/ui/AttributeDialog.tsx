@@ -5,7 +5,7 @@ import type { GraphId } from '../model/types';
 import { store, useEditor } from '../store';
 import { AttrInput } from './AttrInput';
 
-const KIND_LABEL = { node: 'ノード (DataNode)', interaction: 'エッジ (Interaction)', anchor: 'アンカー (Anchor)' };
+const KIND_LABEL = { node: 'Node (DataNode)', interaction: 'Edge (Interaction)', anchor: 'Anchor' };
 
 /** ダブルクリックで開く属性ダイアログ。項目はテーブルの列と同じ属性定義から作る */
 export function AttributeDialog({ id }: { id: GraphId }) {
@@ -69,7 +69,7 @@ export function AttributeDialog({ id }: { id: GraphId }) {
 
         <div className="dialog-body">
           <section>
-            <h3>基本属性</h3>
+            <h3>Basic attributes</h3>
             <div className="form-grid">
               {builtin.map((d) => (
                 <label key={d.key}>
@@ -96,19 +96,19 @@ export function AttributeDialog({ id }: { id: GraphId }) {
           {(kind === 'node' || kind === 'interaction') && (
             <section>
               <h3>
-                追加属性 <small>GPML の &lt;Attribute Key Value&gt;。テーブルでは attr:キー の列になる</small>
+                Custom attributes <small>GPML &lt;Attribute Key Value&gt;. Shown as attr:Key columns in the table</small>
               </h3>
               <div className="custom-list">
                 {customs.map((c, i) => (
                   <div key={i} className="custom-row">
                     <input
-                      placeholder="キー"
+                      placeholder="Key"
                       value={c.key}
                       readOnly={!c.isNew}
                       onChange={(e) => setCustoms((s) => s.map((x, j) => (j === i ? { ...x, key: e.target.value } : x)))}
                     />
                     <input
-                      placeholder="値"
+                      placeholder="Value"
                       value={c.value}
                       onChange={(e) =>
                         setCustoms((s) => s.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))
@@ -116,7 +116,7 @@ export function AttributeDialog({ id }: { id: GraphId }) {
                     />
                     <button
                       className="mini"
-                      title="この要素から属性を外す"
+                      title="Remove this attribute from the element"
                       onClick={() => setCustoms((s) => s.filter((_, j) => j !== i))}
                     >
                       ×
@@ -124,7 +124,7 @@ export function AttributeDialog({ id }: { id: GraphId }) {
                   </div>
                 ))}
                 <button onClick={() => setCustoms((s) => [...s, { key: '', value: '', isNew: true }])}>
-                  ＋ 属性を追加
+                  ＋ Add attribute
                 </button>
               </div>
             </section>
@@ -132,10 +132,10 @@ export function AttributeDialog({ id }: { id: GraphId }) {
         </div>
 
         <footer>
-          <span className="hint">⌘/Ctrl + Enter で適用、Esc で閉じる</span>
-          <button onClick={close}>キャンセル</button>
+          <span className="hint">⌘/Ctrl + Enter to apply, Esc to close</span>
+          <button onClick={close}>Cancel</button>
           <button className="primary" onClick={apply}>
-            適用
+            Apply
           </button>
         </footer>
       </div>

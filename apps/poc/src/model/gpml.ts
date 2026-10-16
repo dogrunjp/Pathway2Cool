@@ -83,11 +83,11 @@ const INTERACTION_GRAPHICS_ATTRS = ['ZOrder', 'ConnectorType', 'LineStyle', 'Lin
 export function parseGpml(text: string): Pathway {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   const err = doc.getElementsByTagName('parsererror')[0];
-  if (err) throw new Error(`XML として読めません: ${err.textContent?.slice(0, 200)}`);
+  if (err) throw new Error(`Not valid XML: ${err.textContent?.slice(0, 200)}`);
   const root = doc.documentElement;
-  if (root.localName !== 'Pathway') throw new Error('ルート要素が Pathway ではありません');
+  if (root.localName !== 'Pathway') throw new Error('The root element is not Pathway');
   if (root.namespaceURI !== GPML_NS) {
-    throw new Error(`GPML 2013a（${GPML_NS}）ではありません: ${root.namespaceURI ?? '名前空間なし'}`);
+    throw new Error(`Not GPML 2013a (${GPML_NS}): ${root.namespaceURI ?? 'no namespace'}`);
   }
 
   const p = emptyPathway();

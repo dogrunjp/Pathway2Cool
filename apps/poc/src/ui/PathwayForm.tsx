@@ -5,7 +5,7 @@ import { store, useEditor } from '../store';
 const FIELDS: { key: keyof PathwayInfo; label: string; attr: string; placeholder?: string }[] = [
   { key: 'name', label: 'Name', attr: 'Name' },
   { key: 'organism', label: 'Organism', attr: 'Organism', placeholder: 'Bombyx mori' },
-  { key: 'dataSource', label: 'Source', attr: 'Data-Source', placeholder: 'KEGG, WikiPathways など' },
+  { key: 'dataSource', label: 'Source', attr: 'Data-Source', placeholder: 'KEGG, WikiPathways, ...' },
   { key: 'author', label: 'Author', attr: 'Author' },
 ];
 
@@ -25,7 +25,7 @@ export function PathwayForm() {
 
   return (
     <div className="pathway-form">
-      <p className="hint">GPML のルート要素 &lt;Pathway&gt; の属性。Enter またはフォーカス移動で確定する。</p>
+      <p className="hint">Attributes of the GPML root element &lt;Pathway&gt;. Press Enter or move focus to apply.</p>
       <div className="form-grid">
         {FIELDS.map((f) => (
           <label key={f.key}>

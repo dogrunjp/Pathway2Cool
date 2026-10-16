@@ -25,7 +25,7 @@ export interface AttributeDef {
   set?: (p: Pathway, id: GraphId, value: string) => void;
 }
 
-const opts = (values: string[]) => () => values.map((v) => ({ value: v, label: v === '' ? '（なし）' : v }));
+const opts = (values: string[]) => () => values.map((v) => ({ value: v, label: v === '' ? '(none)' : v }));
 
 export const NODE_TYPES = ['Metabolite', 'GeneProduct', 'Protein', 'Rna', 'Pathway', 'Complex', 'Unknown'];
 export const ARROW_HEADS = [
@@ -134,7 +134,7 @@ export const NODE_ATTRS: AttributeDef[] = [
     width: 120,
   }),
   nodeField('groupRef', 'GroupRef', 'enum', {
-    options: (p) => [{ value: '', label: '（なし）' }, ...Object.keys(p.groups).map((g) => ({ value: g, label: g }))],
+    options: (p) => [{ value: '', label: '(none)' }, ...Object.keys(p.groups).map((g) => ({ value: g, label: g }))],
     width: 80,
   }),
   nodeField('comment', 'Comment', 'text', { width: 160 }),
@@ -154,7 +154,7 @@ export function describeRef(p: Pathway, id: GraphId): string {
   if (a) return `${id}: Anchor @${a.interactionId}`;
   const g = Object.values(p.groups).find((x) => x.graphId === id);
   if (g) return `${id}: Group ${g.groupId}`;
-  return `${id}: （未対応の要素）`;
+  return `${id}: (unsupported element)`;
 }
 
 /** 端点の参照先にできる要素（Node, 自分以外の Interaction 上の Anchor, Group） */
@@ -167,7 +167,7 @@ function endpointOptions(p: Pathway, interactionId: GraphId, current: string): O
     ...Object.values(p.groups).flatMap((g) => (g.graphId ? [g.graphId] : [])),
   ];
   if (current && !ids.includes(current)) ids.push(current);
-  return [{ value: '', label: '（未接続）' }, ...ids.map((id) => ({ value: id, label: describeRef(p, id) }))];
+  return [{ value: '', label: '(unconnected)' }, ...ids.map((id) => ({ value: id, label: describeRef(p, id) }))];
 }
 
 /** ノードの接続点のうち、点 toward に最も近いもの */
@@ -236,7 +236,7 @@ function endpointPortDef(end: 'start' | 'end'): AttributeDef {
       const it = p.interactions[id];
       const pt = it && endPoint(it, end);
       const list = PORTS.map((x) => ({ value: `${x.relX},${x.relY}`, label: `${x.name} (${x.relX},${x.relY})` }));
-      list.push({ value: '0,0', label: '中心 (0,0)' });
+      list.push({ value: '0,0', label: 'center (0,0)' });
       if (pt && !list.some((o) => o.value === `${pt.relX},${pt.relY}`)) {
         list.push({ value: `${pt.relX},${pt.relY}`, label: `${pt.relX},${pt.relY}` });
       }
