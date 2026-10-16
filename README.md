@@ -1,4 +1,4 @@
-# GPML2COOL
+# Pathway2Cool (Pathway too cool!)
 
 QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザだけで作成・編集するためのツール（開発準備中）。
 
