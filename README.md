@@ -1,80 +1,105 @@
 # Pathway2Cool (Pathway too cool!)
 
-QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザだけで作成・編集するためのツール（開発準備中）。
+**English** | [日本語](README.ja.md)
 
-- **GUI エディタ**: キャンバス上でノードの追加・配置、Interaction / Anchor の作成、属性の編集を行う
-- **テーブルエディタ**: txt2gpml 形式のノード表・リレーション表・アンカー表から、要素をまとめて追加・編集する
+A browser-based tool for creating and editing GPML (GPML 2013a) metabolic pathways for use with QPX. *Under development; a proof of concept is available in [`apps/poc`](apps/poc/README.md).*
 
-2 つのエディタは同じパスウェイモデルを共有し、編集内容は相互に反映される。
+- **GUI editor**: add and place nodes on a canvas, create Interactions / Anchors, and edit attributes
+- **Table editor**: add and edit elements in bulk from node, relation, and anchor tables in txt2gpml format
 
-## 試作（PoC）
+Both editors share the same pathway model, so edits in one are reflected in the other.
 
-[apps/poc](apps/poc/README.md) に、GUI とテーブルが同じモデルを共有する基本機能の試作がある。操作方法と、PoC で割り切った点は [apps/poc/README.md](apps/poc/README.md) を参照。
+## Quick start
 
-### 必要なもの
+Requires Node.js 20.13+ (see [Requirements](#requirements)).
 
-- Node.js 20.13 以上（npm が付属する）
-- 最新の Chrome / Edge / Firefox / Safari
+```sh
+git clone https://github.com/dogrunjp/Pathway2Cool.git
+cd Pathway2Cool
+npm install
+npm run dev
+```
 
-Node.js が入っていない場合は、次のどれかの方法で LTS 版を入れる。入れたら、新しく開いたターミナルで `node -v` を実行し、バージョンが表示されることを確かめる。
+Open the URL shown in the terminal (default: http://localhost:5173/). A sample with one glycolysis reaction (D-Glucose → Glucose-6-phosphate, catalyzed by HK1) is displayed. Press `Ctrl + C` in the terminal to stop.
 
-- **インストーラ（macOS / Windows 共通）**: [nodejs.org](https://nodejs.org/) から LTS 版のインストーラをダウンロードして実行する。
-- **Homebrew（macOS）**: `brew install node`
-- **winget（Windows）**: `winget install OpenJS.NodeJS.LTS`
+---
 
-### 起動手順
+## Proof of concept
 
-1. リポジトリを取得し、ルートのディレクトリへ移動する。
+[`apps/poc`](apps/poc/README.md) contains a prototype of the core functionality, with the GUI and table sharing a single model. See [`apps/poc/README.md`](apps/poc/README.md) for usage and the simplifications made in the PoC.
+
+## Requirements
+
+- Node.js 20.13 or later (includes npm)
+- A recent version of Chrome, Edge, Firefox, or Safari
+
+<details>
+<summary>Installing Node.js</summary>
+
+Install the LTS release using one of the following:
+
+- **Installer (macOS / Windows)**: download the LTS installer from [nodejs.org](https://nodejs.org/) and run it.
+- **Homebrew (macOS)**: `brew install node`
+- **winget (Windows)**: `winget install OpenJS.NodeJS.LTS`
+
+Then open a new terminal and run `node -v` to confirm a version is printed.
+</details>
+
+## Running the PoC
+
+1. Clone the repository and move to its root.
 
    ```sh
    git clone https://github.com/dogrunjp/Pathway2Cool.git
    cd Pathway2Cool
    ```
 
-2. 依存パッケージを入れる（初回と、`package-lock.json` が変わったときだけ）。npm workspaces を使っているので、`apps/poc` ではなく、リポジトリのルートで実行する。
+2. Install dependencies (only the first time and whenever `package-lock.json` changes). The project uses npm workspaces, so run this in the **repository root**, not in `apps/poc`.
 
    ```sh
    npm install
    ```
 
-3. 開発サーバーを起動する。
+3. Start the development server.
 
    ```sh
    npm run dev
    ```
 
-4. ターミナルに表示される URL（既定は http://localhost:5173/ ）をブラウザで開く。解糖系の 1 反応（D-Glucose → Glucose-6-phosphate を HK1 が触媒）のサンプルが表示される。
+4. Open the URL shown in the terminal (default: http://localhost:5173/).
 
-5. 終了するときは、ターミナルで `Ctrl + C` を押す。
+5. Press `Ctrl + C` in the terminal to stop.
 
-ポート 5173 がほかのアプリで使われている場合は、Vite が空いているポートを自動で選ぶ（ターミナルに表示される URL を開く）。ポートを指定したい場合は `npm run dev -- --port 5180` のように渡す。
+If port 5173 is in use, Vite picks a free port automatically (open the URL shown in the terminal). To choose a port, pass it like `npm run dev -- --port 5180`.
 
-### 既存の GPML を開く
+## Opening an existing GPML
 
-ツールバーの「Open GPML」でファイルを選ぶか、GPML ファイルをブラウザの画面へドラッグ＆ドロップする。GPML 2013a（`http://pathvisio.org/GPML/2013a`）だけを読み込める。編集した結果は「Save GPML」でダウンロードできる。
+Click **Open GPML** in the toolbar, or drag and drop a GPML file onto the page. Only GPML 2013a (`http://pathvisio.org/GPML/2013a`) can be loaded. Download your edits with **Save GPML**.
 
-### テストとビルド
+## Testing and building
 
 ```sh
-npm test                           # モデル・GPML 変換の単体テスト（Vitest）
-npm run build                      # 型検査と本番ビルド（apps/poc/dist に出力）
-npm run preview -w apps/poc        # ビルド結果をローカルで確認
+npm test                           # unit tests for the model and GPML conversion (Vitest)
+npm run build                      # type check and production build (output: apps/poc/dist)
+npm run preview -w apps/poc        # preview the build locally
 ```
 
-単体テストのうち、WP550 と QPX のサンプル GPML を使うラウンドトリップテストは、ローカルにそのファイルがある場合だけ実行され、ない場合はスキップされる。
+Round-trip tests using the WP550 and QPX sample GPML files run only when those files exist locally; otherwise they are skipped.
 
-### うまく動かないとき
+## Troubleshooting
 
-- `npm install` や `npm run dev` でエラーになる場合は、`node -v` で Node.js のバージョンを確認する。Node 20.13 で動くように Vite 6 / Vitest 3 を使っている（Vite 7 以降に上げる場合は Node 20.19 以上が必要）。
-- 依存関係が壊れた場合は、ルートの `node_modules` を消してから `npm install` をやり直す。
+| Symptom | Fix |
+|---|---|
+| `npm install` or `npm run dev` fails | Check the Node.js version with `node -v`. The project uses Vite 6 / Vitest 3 to support Node 20.13 (upgrading to Vite 7+ requires Node 20.19+). |
+| Dependencies seem broken | Delete `node_modules` in the repository root and run `npm install` again. |
 
-## 開発資料
+## Development documents (Japanese)
 
-- [docs/requirements.md](docs/requirements.md) — 要件定義書
-- [docs/existing-assets.md](docs/existing-assets.md) — 既存資産（txt2gpml、qpx_widgets）の調査
-- [docs/table-format.md](docs/table-format.md) — テーブル入力仕様（案）
+- [docs/requirements.md](docs/requirements.md): requirements specification
+- [docs/existing-assets.md](docs/existing-assets.md): survey of existing assets (txt2gpml, qpx_widgets)
+- [docs/table-format.md](docs/table-format.md): table input specification (draft)
 
-## 関連プロジェクト
+## Related projects
 
-- [txt2gpml](https://github.com/dogrun-inc/txt2gpml) — テキストから GPML を生成する Python ツール
-- [QPX](https://github.com/bonohu/qpx) / qpx_widgets — GPML のパスウェイと発現データを Jupyter で表示するツール
+- [txt2gpml](https://github.com/dogrun-inc/txt2gpml): Python tool that generates GPML from text
+- [QPX](https://github.com/bonohu/qpx) / qpx_widgets: displays GPML pathways with expression data in Jupyter
