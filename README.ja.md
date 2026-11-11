@@ -135,6 +135,8 @@ Windows では [公式ダウンロードページ](https://nodejs.org/en/downloa
 
 ## txt2gpml 形式のテキストを開く
 
+Claude に PMC 論文のパスウェイ図と instruction ドキュメントを指定して変換を依頼すると、txt2gpml 形式のテキストを生成し、Pathway2Cool に読み込んで編集できる。手順は [図からの変換ガイド](docs/instruction/README.md) を参照。
+
 右側の**テーブル画面へテキストファイルをドロップ**するか、テーブル上部の **Open txt2gpml** で選ぶ。現在の内容を置き換え、キャンバスと表に反映する。座標がないノードには初期配置を行う。Undo（⌘Z）で読み込み前へ戻せる。読み込みエラー時は現在の内容を保持する。
 
 CSV / TSV の `# pathway` / `# nodes` / `# interactions` / `# anchors` / `# groups` に対応する。`# reactions` は未対応。詳しくは [テーブル入力仕様](docs/table-format.md) を参照。
