@@ -11,7 +11,7 @@ Both editors share the same pathway model, so edits in one are reflected in the 
 
 ## Quick start
 
-Requires Node.js 20.13+ (see [Requirements](#requirements)).
+Requires Node.js 26.13.0 (LTS, 26.x) (see [Requirements](#requirements)).
 
 ```sh
 git clone https://github.com/dogrunjp/Pathway2Cool.git
@@ -30,7 +30,7 @@ Open the URL shown in the terminal (default: http://localhost:5173/). A sample w
 
 ## Requirements
 
-- Node.js 20.13 or later (includes npm)
+- Node.js 26.13.0 or later in the 26.x LTS line (includes npm)
 - A recent version of Chrome, Edge, Firefox, or Safari
 
 <details>
@@ -38,12 +38,20 @@ Open the URL shown in the terminal (default: http://localhost:5173/). A sample w
 
 Install the LTS release using one of the following:
 
-- **Installer (macOS / Windows)**: download the LTS installer from [nodejs.org](https://nodejs.org/) and run it.
-- **Homebrew (macOS)**: `brew install node`
+- **Installer (macOS / Windows)**: download the Node.js 26 LTS installer from [nodejs.org](https://nodejs.org/) and run it.
+- **Homebrew (macOS)**: `brew install node@26`
 - **winget (Windows)**: `winget install OpenJS.NodeJS.LTS`
 
 Then open a new terminal and run `node -v` to confirm a version is printed.
 </details>
+
+## Using the latest Node.js
+
+Use the latest patch release in the **26.x LTS** line (minimum: 26.13.0). `npm install` does not update Node.js itself.
+
+On macOS, download the **26.x LTS macOS installer (`.pkg`)** from the [official download page](https://nodejs.org/en/download), run it, and reopen Terminal. Check `node -v` and `npm -v`, then run `npm install` and `npm run dev` in the repository root. nvm is optional and is not included with macOS. If you already use nvm, run `nvm install && nvm use` in the repository root first.
+
+See the [Japanese update guide](README.ja.md#最新のnodejsでの利用方法) for detailed macOS installer, Homebrew, nvm, and troubleshooting steps.
 
 ## Running the PoC
 
@@ -90,7 +98,7 @@ Round-trip tests using the WP550 and QPX sample GPML files run only when those f
 
 | Symptom | Fix |
 |---|---|
-| `npm install` or `npm run dev` fails | Check the Node.js version with `node -v`. The project uses Vite 6 / Vitest 3 to support Node 20.13 (upgrading to Vite 7+ requires Node 20.19+). |
+| `npm install` or `npm run dev` fails | Check the Node.js version with `node -v`. Use Node.js 26.13.0 or later in the 26.x LTS line; run `nvm install && nvm use` if using nvm. |
 | Dependencies seem broken | Delete `node_modules` in the repository root and run `npm install` again. |
 
 ## Development documents (Japanese)

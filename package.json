@@ -8,5 +8,8 @@
     "dev": "npm run dev -w apps/poc",
     "build": "npm run build -w apps/poc",
     "test": "npm run test -w apps/poc"
+  },
+  "engines": {
+    "node": ">=26.13.0 <27"
   }
 }

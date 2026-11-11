@@ -11,7 +11,7 @@ QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザ
 
 ## クイックスタート
 
-Node.js 20.13 以上が必要（[必要なもの](#必要なもの)参照）。
+Node.js 26.13.0 以上の 26.x LTS が必要（[必要なもの](#必要なもの)参照）。
 
 ```sh
 git clone https://github.com/dogrunjp/Pathway2Cool.git
@@ -30,20 +30,77 @@ npm run dev
 
 ## 必要なもの
 
-- Node.js 20.13 以上（npm が付属する）
+- Node.js 26.13.0 以上の 26.x LTS（npm が付属する）
 - 最新の Chrome / Edge / Firefox / Safari
 
-<details>
-<summary>Node.js のインストール</summary>
+## 最新のNode.jsでの利用方法
 
-次のどれかの方法で LTS 版を入れる。
+本プロジェクトは **Node.js 26.13.0 以上の 26.x LTS** を使用する（2026年11月11日に確認した最新 LTS は 26.13.0）。26.x の最新の修正版を使う。新しいメジャーバージョンへ移行する際は、プロジェクト側の対応確認と設定更新が必要になる。
 
-- **インストーラ（macOS / Windows 共通）**: [nodejs.org](https://nodejs.org/) から LTS 版のインストーラをダウンロードして実行する。
-- **Homebrew（macOS）**: `brew install node`
-- **winget（Windows）**: `winget install OpenJS.NodeJS.LTS`
+まず、ターミナルで現在のバージョンを確認する。
 
-入れたら、新しく開いたターミナルで `node -v` を実行し、バージョンが表示されることを確かめる。
-</details>
+```sh
+node -v
+npm -v
+```
+
+`v24.22.1` などの 24.x や 20.x が表示された場合、または `node` が見つからない場合は、以下の手順で更新・インストールする。`npm install` はプロジェクトの依存パッケージを入れるコマンドであり、Node.js 本体は更新しない。
+
+### macOS：公式インストーラで更新する
+
+nvm や Homebrew を使っていない場合は、この方法で更新できる。
+
+1. [Node.js 公式ダウンロードページ](https://nodejs.org/en/download)で **26.x LTS** を選び、macOS 用の **Installer（`.pkg`）** をダウンロードする。
+2. ダウンロードした `.pkg` を開き、画面の指示に従ってインストールする。公式インストーラで入れた古い Node.js も同じ手順で更新できる。
+3. ターミナルを閉じて開き直し、`node -v` が **v26.13.0 以上の 26.x**、`npm -v` がバージョン番号を表示することを確認する。
+4. プロジェクトのルート（`package.json` のあるフォルダ）で起動する。
+
+   ```sh
+   cd /path/to/Pathway2Cool  # 実際の保存場所に置き換える
+   npm install
+   npm run dev
+   ```
+
+ターミナルに表示された URL をブラウザで開く。終了は `Ctrl + C`。
+
+### すでに nvm を使っている場合
+
+プロジェクトのルートで次を実行する。`.nvmrc` に指定した検証済みのバージョンをインストールし、切り替える。
+
+```sh
+nvm install
+nvm use
+node -v
+npm install
+npm run dev
+```
+
+`zsh: command not found: nvm` は、nvm がインストールされていないか、シェルに読み込まれていないことを示す。nvm は macOS に標準では付属しない。nvm を利用していなければ、上記の公式インストーラの手順で進められる。
+
+### Homebrew で管理している場合
+
+既存の Node.js を Homebrew で管理している場合は、同じ方法で 26.x に更新する。
+
+```sh
+brew update
+brew install node@26  # 未インストールの場合
+brew upgrade node@26 # インストール済みの場合
+export PATH="$(brew --prefix node@26)/bin:$PATH"
+node -v
+npm -v
+```
+
+以後のターミナルでも 26.x を使うには、上の `export PATH=...` の行を `~/.zshrc` に記載する。その後、プロジェクトのルートで `npm install` と `npm run dev` を実行する。
+
+### 更新しても古いバージョンが表示される場合
+
+```sh
+which -a node
+```
+
+複数の Node.js が入っていると、先に見つかったものが使われる。nvm 利用時は `nvm use`、Homebrew 利用時は上記の PATH 設定を確認する。本プロジェクトは `.npmrc` の `engine-strict=true` により、対象外の Node.js での `npm install` を拒否する。
+
+Windows では [公式ダウンロードページ](https://nodejs.org/en/download)から 26.x LTS の Windows 用インストーラを実行し、新しいターミナルでバージョンを確認する。
 
 ## 起動手順
 
@@ -90,7 +147,7 @@ WP550 と QPX のサンプル GPML を使うラウンドトリップテストは
 
 | 症状 | 対処 |
 |---|---|
-| `npm install` や `npm run dev` でエラーになる | `node -v` で Node.js のバージョンを確認する。Node 20.13 で動くように Vite 6 / Vitest 3 を使っている（Vite 7 以降に上げる場合は Node 20.19 以上が必要）。 |
+| `npm install` や `npm run dev` でエラーになる | `node -v` で Node.js のバージョンを確認する。Node.js 26.13.0 以上の 26.x LTS を使う。nvm 利用時は `nvm install && nvm use` で切り替える。 |
 | 依存関係が壊れた | ルートの `node_modules` を消してから `npm install` をやり直す。 |
 
 ## 開発資料

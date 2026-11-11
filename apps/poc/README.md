@@ -10,7 +10,7 @@ npm run dev        # http://localhost:5173/
 npm test           # モデル・GPML 変換の単体テスト
 ```
 
-Node 20.13 で動くように、Vite 6 / Vitest 3 を使っている（Vite 7 以降は Node 20.19 以上が必要）。
+Node.js 26.13.0 以上の 26.x LTS を使用する。ルートの `.nvmrc` / `.node-version` は 26.13.0 を指定している。nvm 利用時はルートで `nvm install && nvm use` を実行する。
 
 ## できること
 
