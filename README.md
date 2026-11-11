@@ -84,6 +84,12 @@ If port 5173 is in use, Vite picks a free port automatically (open the URL shown
 
 Click **Open GPML** in the toolbar, or drag and drop a GPML file onto the page. Only GPML 2013a (`http://pathvisio.org/GPML/2013a`) can be loaded. Download your edits with **Save GPML**.
 
+## Opening txt2gpml text
+
+Drop a txt2gpml text file onto the **table pane**, or click **Open txt2gpml** above the table. This replaces the current pathway and updates both views. Undo restores the previous pathway; errors leave it unchanged. Nodes without coordinates receive an initial layout.
+
+CSV / TSV sections `# pathway`, `# nodes`, `# interactions`, `# anchors`, and `# groups` are supported. `# reactions` is not supported yet. See the [table format specification (Japanese)](docs/table-format.md).
+
 ## Testing and building
 
 ```sh

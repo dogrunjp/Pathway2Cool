@@ -1,0 +1,40 @@
+# pathway
+name,organism
+simple pathway,Canis familiaris
+
+# nodes
+Label,BiologicalType,GraphId,Color,Xref_id
+Metabolite1,Metabolite,n0001,0000ff
+Metabolite2,Metabolite,n0002,0000ff
+Metabolite3,Metabolite,n0003,0000ff
+Metabolite4,Metabolite,n0004,0000ff
+Metabolite5,Metabolite,n0005,0000ff
+Metabolite6,Metabolite,n0006,0000ff
+Metabolite7,Metabolite,n0007,0000ff
+GeneProduct1,GeneProduct,n0008,,1
+GeneProduct2,GeneProduct,n0009,,2
+GeneProduct3,GeneProduct,n00010,,3
+GeneProduct4,GeneProduct,n00011,,4
+GeneProduct5,GeneProduct,n00012,,5
+
+# interactions
+start_point,end_point,BiologicalType,GraphId,LineStyle
+n0001,n0002,Arrow,i0001,Broken
+n0002,n0003,Arrow,i0002
+n0003,n0004,Arrow,i0003
+n0004,n0005,Arrow,i0004
+n0003,n0006,Arrow,i0005
+n0006,n0007,Arrow,i0006
+n0008,a0001,mim-catalysis,i0010
+n0009,a0002,mim-catalysis,i0011
+n00010,a0003,mim-catalysis,i0012
+n00011,a0004,mim-catalysis,i0013
+n00012,a0005,mim-catalysis,i0014
+
+# anchors
+interaction,position,GraphId
+i0001,0.5,a0001
+i0002,0.5,a0002
+i0003,0.5,a0003
+i0004,0.5,a0004
+i0005,0.5,a0005

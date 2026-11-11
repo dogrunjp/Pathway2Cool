@@ -133,6 +133,12 @@ Windows では [公式ダウンロードページ](https://nodejs.org/en/downloa
 
 ツールバーの **Open GPML** でファイルを選ぶか、GPML ファイルをブラウザの画面へドラッグ＆ドロップする。GPML 2013a（`http://pathvisio.org/GPML/2013a`）だけを読み込める。編集した結果は **Save GPML** でダウンロードできる。
 
+## txt2gpml 形式のテキストを開く
+
+右側の**テーブル画面へテキストファイルをドロップ**するか、テーブル上部の **Open txt2gpml** で選ぶ。現在の内容を置き換え、キャンバスと表に反映する。座標がないノードには初期配置を行う。Undo（⌘Z）で読み込み前へ戻せる。読み込みエラー時は現在の内容を保持する。
+
+CSV / TSV の `# pathway` / `# nodes` / `# interactions` / `# anchors` / `# groups` に対応する。`# reactions` は未対応。詳しくは [テーブル入力仕様](docs/table-format.md) を参照。
+
 ## テストとビルド
 
 ```sh

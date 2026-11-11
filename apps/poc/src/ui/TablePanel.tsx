@@ -9,6 +9,7 @@ import {
   elementKind,
   removeCustomKey,
 } from '../model/commands';
+import { parseTxt } from '../model/txt';
 import type { ElementKind, GraphId, Pathway } from '../model/types';
 import { canvasApi, store, useEditor } from '../store';
 import { AttrInput } from './AttrInput';
@@ -51,6 +52,24 @@ export function TablePanel() {
   const { pathway: p, selection, selectionSource } = useEditor();
   const [tab, setTab] = useState<Tab>('node');
   const bodyRef = useRef<HTMLDivElement>(null);
+  const textFileRef = useRef<HTMLInputElement>(null);
+  const [importError, setImportError] = useState('');
+  const [dragging, setDragging] = useState(false);
+  const dragDepth = useRef(0);
+  const openText = async (file: File) => {
+    try {
+      const next = parseTxt(await file.text());
+      // 通常の編集と同じ履歴へ積み、読み込みも Undo できるようにする。
+      store.apply((pw) => { Object.assign(pw, next); });
+      store.select([], 'table');
+      store.openDialog(null);
+      setTab('node');
+      setImportError('');
+      requestAnimationFrame(() => canvasApi.fit());
+    } catch (error) {
+      setImportError(`Could not open txt2gpml: ${(error as Error).message}`);
+    }
+  };
 
   // キャンバスで選んだ要素の表へ切り替え、その行を見える位置へスクロールする（TE-08）
   useEffect(() => {
@@ -102,7 +121,37 @@ export function TablePanel() {
   };
 
   return (
-    <div className="table-panel">
+    <div className="table-panel"
+      onDragEnter={(e) => {
+        if (!Array.from(e.dataTransfer.types).includes('Files')) return;
+        e.preventDefault(); e.stopPropagation(); dragDepth.current++; setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        e.stopPropagation();
+        if (--dragDepth.current <= 0) { dragDepth.current = 0; setDragging(false); }
+      }}
+      onDragOver={(e) => {
+        e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy';
+      }}
+      onDrop={(e) => {
+        dragDepth.current = 0; setDragging(false);
+        const file = e.dataTransfer.files[0];
+        if (file && /\.(gpml|xml)$/i.test(file.name)) return; // 既存の GPML 読み込みへ渡す
+        e.preventDefault(); e.stopPropagation();
+        if (file) void openText(file);
+      }}
+    >
+      <div className="text-import">
+        <button onClick={() => textFileRef.current?.click()}>Open txt2gpml</button>
+        <span>{dragging ? 'Drop to open txt2gpml' : 'Drop a txt2gpml text file here to open it'}</span>
+        <input ref={textFileRef} type="file" accept=".txt,.tsv,.csv,text/plain,text/tab-separated-values,text/csv" hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void openText(file);
+            e.target.value = '';
+          }} />
+      </div>
+      {importError && <p role="alert" className="text-import-error">{importError}</p>}
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t.kind} className={t.kind === tab ? 'active' : ''} onClick={() => setTab(t.kind)}>
