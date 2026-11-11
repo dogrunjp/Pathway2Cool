@@ -1,27 +1,29 @@
-# figure → txt2gpml 指示書
+# Figure → txt2gpml instructions
 
-Claude に PMC オープンアクセス論文のパスウェイ図と指示書を渡して変換を依頼し、生成された txt2gpml 形式のテキストを Pathway2Cool に読み込むための手順。
+**English** | [日本語](README.ja.md)
 
-## 指示書
+Give Claude a pathway figure from a PMC open-access article together with an instruction document to generate txt2gpml text, then import the result into Pathway2Cool.
 
-- [日本語版](pmc-figure-to-txt2gpml_instraction.md)
-- [英語版](pmc-figure-to-txt2gpml_en.md)
+## Instruction documents
 
-## 利用手順
+- [English](pmc-figure-to-txt2gpml_en.md)
+- [Japanese](pmc-figure-to-txt2gpml_instraction.md)
 
-1. PMC 論文のパスウェイ図を画像（JPEG / PNG）として用意する。
-2. Claude に図と上記の指示書のどちらかを添付し、その指示書に従って txt2gpml 形式へ変換するよう依頼する。メッセージには、各画像の PMC ID と図番号が分かるファイル名（例：`PMC1234567_F1.jpg`）を記載する。複数の図を渡す場合は、添付順にファイル名を並べる。
-3. 生成された `PMC<ID>_F<図番号>_txt2gpml.txt` を保存する。
-4. Pathway2Cool を起動し、右側のテーブル画面へファイルをドロップするか、**Open txt2gpml** で選択する。
-5. 表とキャンバスで、図に対するノード・接続・矢印・ラベルの対応を確認し、属性や配置を調整する。必要に応じて **Save GPML** で出力する。
+## Workflow
 
-依頼文の例：
+1. Prepare the pathway figure from the PMC article as a JPEG or PNG image.
+2. Attach the figure and either instruction document to Claude, and ask it to convert the figure into txt2gpml format following the instructions. Include a file name identifying the PMC ID and figure number (for example, `PMC1234567_F1.jpg`) in your message. For multiple figures, list the file names in attachment order.
+3. Save the generated `PMC<ID>_F<figure number>_txt2gpml.txt` file.
+4. Start Pathway2Cool and drop the file onto the table pane on the right, or select it with **Open txt2gpml**.
+5. Compare the nodes, connections, arrows, and labels in the table and canvas with the original figure. Adjust attributes and layout, then export with **Save GPML** as needed.
+
+Example request:
 
 ```text
-添付した指示書に従って、添付の PMC パスウェイ図を txt2gpml 形式に変換してください。
-画像ファイル名：PMC1234567_F1.jpg
+Convert the attached PMC pathway figure into txt2gpml format following the attached instruction document.
+Image file name: PMC1234567_F1.jpg
 ```
 
-生成結果は人が確認・修正するためのドラフトとして扱う。読み込みは現在のパスウェイを置き換えるため、編集中の内容は必要に応じて先に保存する。読み込み後は Undo で元に戻せる。
+Treat the output as a draft for human review and correction. Importing replaces the current pathway, so save any work you want to keep first. Undo restores the pathway from before the import.
 
-対応するテキスト形式と制限は [テーブル入力仕様](../table-format.md) を参照。検討中の指示書や改訂版も、このディレクトリに配置する。
+See the [table format specification (Japanese)](../table-format.md) for supported text formats and limitations. Draft instructions and revised versions can also be placed in this directory.

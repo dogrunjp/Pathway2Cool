@@ -86,7 +86,7 @@ Click **Open GPML** in the toolbar, or drag and drop a GPML file onto the page. 
 
 ## Opening txt2gpml text
 
-Give Claude a pathway figure from a PMC article together with an instruction document to generate txt2gpml text, then import it into Pathway2Cool for editing. See the [figure conversion guide (Japanese)](docs/instruction/README.md) for details.
+Give Claude a pathway figure from a PMC article together with an instruction document to generate txt2gpml text, then import it into Pathway2Cool for editing. See the [figure conversion guide](docs/instruction/README.md) for details.
 
 Drop a txt2gpml text file onto the **table pane**, or click **Open txt2gpml** above the table. This replaces the current pathway and updates both views. Undo restores the previous pathway; errors leave it unchanged. Nodes without coordinates receive an initial layout.
 
