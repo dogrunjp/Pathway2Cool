@@ -2,7 +2,7 @@
 
 [English](README.md) | **日本語**
 
-QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザだけで作成・編集するためのツール。*開発準備中。試作（PoC）は [`apps/poc`](apps/poc/README.md) にある。*
+QPX で使う代謝パスウェイの GPML（GPML 2013a）を、Web ブラウザだけで作成・編集するためのツール。
 
 - **GUI エディタ**: キャンバス上でノードの追加・配置、Interaction / Anchor の作成、属性の編集を行う
 - **テーブルエディタ**: txt2gpml 形式のノード表・リレーション表・アンカー表から、要素をまとめて追加・編集する
@@ -24,9 +24,9 @@ npm run dev
 
 ---
 
-## 試作（PoC）
+## 使い方
 
-[`apps/poc`](apps/poc/README.md) に、GUI とテーブルが同じモデルを共有する基本機能の試作がある。操作方法と、PoC で割り切った点は [`apps/poc/README.md`](apps/poc/README.md) を参照。
+エディタの操作方法と現在の制約は、[アプリケーションの README](apps/poc/README.md) を参照。
 
 ## 必要なもの
 

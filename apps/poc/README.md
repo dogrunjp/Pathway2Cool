@@ -1,6 +1,6 @@
-# Pathway2Cool PoC
+# Pathway2Cool
 
-GUI エディタとテーブルエディタが 1 つのパスウェイモデルを共有する、という基本構成（[requirements.md](../../docs/requirements.md) 3・6 章）を確かめるための試作。
+GUI エディタとテーブルエディタが 1 つのパスウェイモデルを共有する、GPML の作成・編集ツール（[requirements.md](../../docs/requirements.md) 3・6 章）。
 
 ## 動かし方
 
@@ -52,18 +52,18 @@ src/
   ui/           Canvas（SVG）、TablePanel、AttributeDialog、AttrInput（セルとダイアログ共通の入力欄）
 ```
 
-## PoC での割り切り
+## 現在の制約
 
 - Label・Shape・Biopax など、モデル化していない要素は生 XML のまま保持して書き戻す（表示はするが編集はできない）。
 - DataNode・Interaction・Point・Anchor（とその Graphics・Xref）の未対応の XML 属性（FontName、Align など）は `extra` に保持して書き戻すが、画面には出さず編集もできない。ラウンドトリップのテストでは、元ファイルのすべての要素が属性の値まで含めて書き出しに残ることを確かめている。
 - Elbow は中間点のない 2 点の場合だけ、端点の辺の向きから直角の経路を組み立てる（PathVisio で外側へ回り込む経路は未対応）。中間点の編集もできない。
 - 矩形選択、中心揃え以外の整列（左・右・上・下揃え、等間隔配置）、コピー＆ペースト、既存パスウェイの自動再レイアウト、TSV の貼り付けは未実装（txt2gpml 読み込み時の簡易配置のみ対応）。
 
-## 未実装（運用に必要なもの）
+## 未実装の機能
 
-PoC では割り切ったが、本来の運用では必要になる機能。
+要件に含まれているが、まだ実装されていない機能。
 
-| 機能 | 要件 | PoC の現状 | 必要なこと |
+| 機能 | 要件 | 現状 | 必要なこと |
 |---|---|---|---|
 | Group（複数のノードをまとめる GPML の構造） | GE-10, TE-11, RD-04 | 読み込んだ Group は生 XML のまま書き戻し、枠の表示と端点の参照先としてだけ扱う。ノードの GroupRef には既存の Group を選べる | 選択したノードから Group / Complex を作る・解除する、メンバーの追加・削除、Style などの Group の属性の編集、Group ごとの移動、Group 表 |
 | パスウェイの属性（GPML のルート要素）の残り | AT-07 | Name, Organism, Data-Source, Author は「Pathway」タブで編集できる（AT-06）。そのほかの属性と、Pathway 直下の Comment は保持して書き戻すだけ | Maintainer, Email, Version, License, Last-Modified と Pathway 直下の Comment を「Pathway」タブで編集できるようにする |

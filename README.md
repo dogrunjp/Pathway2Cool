@@ -2,7 +2,7 @@
 
 **English** | [日本語](README.ja.md)
 
-A browser-based tool for creating and editing GPML (GPML 2013a) metabolic pathways for use with QPX. *Under development; a proof of concept is available in [`apps/poc`](apps/poc/README.md).*
+A browser-based tool for creating and editing GPML (GPML 2013a) metabolic pathways for use with QPX.
 
 - **GUI editor**: add and place nodes on a canvas, create Interactions / Anchors, and edit attributes
 - **Table editor**: add and edit elements in bulk from node, relation, and anchor tables in txt2gpml format
@@ -24,9 +24,9 @@ Open the URL shown in the terminal (default: http://localhost:5173/). A sample w
 
 ---
 
-## Proof of concept
+## Usage
 
-[`apps/poc`](apps/poc/README.md) contains a prototype of the core functionality, with the GUI and table sharing a single model. See [`apps/poc/README.md`](apps/poc/README.md) for usage and the simplifications made in the PoC.
+See the [application README](apps/poc/README.md) for editor operations and current limitations.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ On macOS, download the **26.x LTS macOS installer (`.pkg`)** from the [official 
 
 See the [Japanese update guide](README.ja.md#最新のnodejsでの利用方法) for detailed macOS installer, Homebrew, nvm, and troubleshooting steps.
 
-## Running the PoC
+## Running the application
 
 1. Clone the repository and move to its root.
 
