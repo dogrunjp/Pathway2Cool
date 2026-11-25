@@ -5,7 +5,7 @@ import { store, useEditor } from '../store';
 const FIELDS: { key: keyof PathwayInfo; label: string; attr: string; placeholder?: string }[] = [
   { key: 'name', label: 'Name', attr: 'Name' },
   { key: 'organism', label: 'Organism', attr: 'Organism', placeholder: 'Bombyx mori' },
-  { key: 'dataSource', label: 'Source', attr: 'Data-Source', placeholder: 'KEGG, WikiPathways, ...' },
+  { key: 'dataSource', label: 'Source', attr: 'Data-Source', placeholder: 'WikiPathways (WP550), PMC2089068 Fig. 3, ...' },
   { key: 'author', label: 'Author', attr: 'Author' },
 ];
 
