@@ -10,6 +10,7 @@ import {
   setPathwayInfo,
 } from '../model/commands';
 import { parseGpml, serializeGpml } from '../model/gpml';
+import { autoLayout } from '../model/layout';
 import { canvasApi, store, useEditor } from '../store';
 import { AttributeDialog } from './AttributeDialog';
 import { Canvas } from './Canvas';
@@ -68,6 +69,11 @@ function addAnchorToSelection() {
 function alignSelection(axis: 'x' | 'y') {
   const { selection } = store.getState();
   store.apply((p) => alignNodeCenters(p, selection, axis));
+}
+
+function layoutPathway() {
+  store.apply(autoLayout);
+  requestAnimationFrame(() => canvasApi.fit());
 }
 
 function deleteSelection() {
@@ -217,6 +223,13 @@ export function App() {
           </button>
           <button disabled={!canRedo} onClick={() => store.redo()} title="⇧⌘Z">
             ↷
+          </button>
+          <button
+            disabled={Object.keys(pathway.nodes).length === 0}
+            onClick={layoutPathway}
+            title="Arrange the whole pathway in layers and rings. Undo restores the previous layout"
+          >
+            Auto layout (experimental)
           </button>
           <button onClick={() => canvasApi.fit()}>Fit</button>
         </div>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Pathway xmlns="http://pathvisio.org/GPML/2013a" Name="Layout experiment: cycle, feeder and enzymes" Organism="Homo sapiens" Data-Source="Synthetic layout fixture">
+  <Comment Source="Pathway2Cool">Synthetic example for layout testing; not a curated biological pathway.</Comment>
+  <Graphics BoardWidth="1200" BoardHeight="800" />
+  <DataNode GraphId="a" TextLabel="A" Type="Metabolite"><Graphics CenterX="200" CenterY="100" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="b" TextLabel="B" Type="Metabolite"><Graphics CenterX="400" CenterY="100" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="c" TextLabel="C" Type="Metabolite"><Graphics CenterX="600" CenterY="100" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="feed" TextLabel="Feeder" Type="Metabolite"><Graphics CenterX="200" CenterY="300" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="exit" TextLabel="Exit" Type="Metabolite"><Graphics CenterX="400" CenterY="300" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="cofactor" TextLabel="Cofactor" Type="Metabolite"><Attribute Key="Example" Value="preserved"/><Graphics CenterX="600" CenterY="300" Width="100" Height="30"/><Xref Database="" ID=""/></DataNode>
+  <DataNode GraphId="gene1" TextLabel="Enzyme 1" Type="GeneProduct" GroupRef="enzymes"><Graphics CenterX="800" CenterY="100" Width="100" Height="30" FillColor="ddf0d8"/><Xref Database="Example" ID="gene-1"/></DataNode>
+  <DataNode GraphId="gene2" TextLabel="Enzyme 2" Type="GeneProduct" GroupRef="enzymes"><Graphics CenterX="800" CenterY="150" Width="100" Height="30" FillColor="ddf0d8"/><Xref Database="Example" ID="gene-2"/></DataNode>
+  <Interaction GraphId="ab"><Graphics><Point GraphRef="a" X="250" Y="100" RelX="1" RelY="0"/><Point GraphRef="b" X="350" Y="100" RelX="-1" RelY="0" ArrowHead="mim-conversion"/><Anchor GraphId="ab-anchor" Position="0.5"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="bc"><Graphics><Point GraphRef="b" X="450" Y="100" RelX="1" RelY="0"/><Point X="525" Y="150"/><Point GraphRef="c" X="550" Y="100" RelX="-1" RelY="0" ArrowHead="mim-conversion"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="ca"><Graphics><Point GraphRef="c" X="550" Y="100" RelX="-1" RelY="0"/><Point GraphRef="a" X="250" Y="100" RelX="1" RelY="0" ArrowHead="mim-conversion"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="fa"><Graphics><Point GraphRef="feed" X="200" Y="285" RelX="0" RelY="-1"/><Point GraphRef="a" X="200" Y="115" RelX="0" RelY="1" ArrowHead="mim-conversion"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="ce"><Graphics><Point GraphRef="c" X="600" Y="115" RelX="0" RelY="1"/><Point GraphRef="exit" X="400" Y="285" RelX="0" RelY="-1" ArrowHead="mim-conversion"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="cofactor-ab"><Graphics ConnectorType="Curved"><Point GraphRef="cofactor" X="550" Y="300" RelX="-1" RelY="0"/><Point GraphRef="ab-anchor" X="300" Y="100" ArrowHead="mim-conversion"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Interaction GraphId="cat"><Graphics><Point GraphRef="enzyme-group" X="742" Y="125" RelX="-1" RelY="0"/><Point GraphRef="ab-anchor" X="300" Y="100" ArrowHead="mim-catalysis"/></Graphics><Xref Database="" ID=""/></Interaction>
+  <Group GraphId="enzyme-group" GroupId="enzymes" Style="Group"/>
+  <InfoBox CenterX="0" CenterY="0"/>
+</Pathway>

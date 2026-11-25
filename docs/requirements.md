@@ -176,6 +176,8 @@ txt2gpml のノート（ノード）・リレーション・アンカーの 3 �
 | LY-03 | 階層レイアウト（ELK / dagre など）を選べる | S |
 | LY-04 | 縦向き / 横向きを切り替えられる（txt2gpml の "Layout transposition mode" に相当） | C |
 
+実験機能として、cyc2wiki-helper を参考に、GPML の接続関係から主経路を階層・円形配置する **Auto layout (experimental)** を追加した。経路全体に適用し、Undo / Redo に対応する。LY-02 の未配置ノードだけの配置、LY-03 のエンジン選択、LY-04 の方向切り替えは未対応。PGDB の主基質・反応順序を使う元エンジンとの違いと検証手順は [自動レイアウト実験](auto-layout-experiment.md) を参照。
+
 ### 4.6 検証（バリデーション）
 
 | ID | 要件 | 優先度 |

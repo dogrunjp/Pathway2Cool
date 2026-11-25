@@ -133,6 +133,8 @@ Windows では [公式ダウンロードページ](https://nodejs.org/en/downloa
 
 ツールバーの **Open GPML** でファイルを選ぶか、GPML ファイルをブラウザの画面へドラッグ＆ドロップする。GPML 2013a（`http://pathvisio.org/GPML/2013a`）だけを読み込める。編集した結果は **Save GPML** でダウンロードできる。
 
+実験機能 **Auto layout (experimental)** で、開いている GPML 全体を階層・円形配置できる。Undo 1 回で実行前へ戻せる。[試し方・アルゴリズム・制約](docs/auto-layout-experiment.md)を参照。
+
 ## txt2gpml 形式のテキストを開く
 
 Claude に PMC 論文のパスウェイ図と instruction ドキュメントを指定して変換を依頼すると、txt2gpml 形式のテキストを生成し、Pathway2Cool に読み込んで編集できる。手順は [図からの変換ガイド](docs/instruction/README.ja.md) を参照。
